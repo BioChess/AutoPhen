@@ -44,7 +44,7 @@ to_run <- names(variants)
 n_workers <- 4
 
 # Run again variants that are already done?
-overwrite <- TRUE
+overwrite <- FALSE
 
 # Tracks of the reference
 ref_class_file <- file.path('data', 'reference', 'CAL_tracks_supervised.csv')

@@ -38,6 +38,7 @@ param_short <- c(
   'Straightness and ang_vector threshold' = 'Straightness and\nang_vector threshold',
   'Colony days radius (km)' = 'Colony days\nradius (km)',
   'Colony days random seed' = 'Colony days\nrandom seed',
+  'Segmentation without clustering' = 'Segmentation\nwithout clustering',
   'Rule C6 (far breeding next to wintering)' = 'Rule C6')
 short_param <- function(x) {
   x <- as.character(x)
@@ -46,7 +47,8 @@ short_param <- function(x) {
 param_levels <- unique(short_param(map_chr(variants[-1], 'parameter')))
 # Short names of some values
 value_short <- c('Random (100 km)' = 'Random', 'Longitude, latitude' = 'Lon, lat',
-                 'Projected (km)' = 'km')
+                 'Projected (km)' = 'km',
+                 'Lavielle nseg' = 'Lavielle', 'Same nseg as segclust' = 'Same nseg')
 short_value <- function(x) unname(ifelse(x %in% names(value_short), value_short[x], x))
 # In the panels, the four values of 'Colony days' are written in two lines
 # (alternately), so they do not overlap

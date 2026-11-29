@@ -478,11 +478,22 @@ run_clust <- function(var_comb, df_seg,
 
 ################################################################################
 
+# seg_segments() and seg_augment(): segments and positions of a segclust()
+# or segmentation() result. nseg = NULL: number of segments selected by the
+# package (BIC for segclust(), Lavielle's criterion for segmentation()).
+seg_segments <- function(x, nseg = NULL) {
+  if (is.null(nseg)) segclust2d::segment(x) else segclust2d::segment(x, nseg = nseg)
+}
+seg_augment <- function(x, nseg = NULL) {
+  if (is.null(nseg)) segclust2d::augment(x) else segclust2d::augment(x, nseg = nseg)
+}
+
+################################################################################
 segment_class <- function (mode_segclust =  mode_segclust,
                            option.by = 'seg',
                            add.metrics = NULL,
                            col.lon = NULL, col.lat = NULL,
-                           adv, lmin = 5){
+                           adv, lmin = 5, nseg = NULL){
   
   required_packages <- c("trajr", "tidyverse", "segclust2d", "recipes", "furrr")
   invisible(lapply(required_packages, function(p) {
@@ -492,11 +503,11 @@ segment_class <- function (mode_segclust =  mode_segclust,
   }))
   
   # Track positions classified by clusters
-  track <- segclust2d::augment(mode_segclust)
+  track <- seg_augment(mode_segclust, nseg)
  
   track_trj <- TrajFromCoords(track[,c('x','y','date','R2n', 'dist', 'state')],
                               spatialUnits = 'km', timeUnits = 's')
-  segs <- segment(mode_segclust)
+  segs <- seg_segments(mode_segclust, nseg)
   segs <- segs %>%
     dplyr::select(state, begin:state_ordered)
   
@@ -903,27 +914,50 @@ classify_track <- function(track, info, Kmax, lmin, ncluster, eq_window_days,
                                  edge_positions = adv$edge_positions)
 
   # --- Segmentation and clustering -------------------------------------------
-  if (!is.null(segclust_cache) && file.exists(segclust_cache)) {
-    mode_segclust <- readRDS(segclust_cache)
-  } else {
-    # Segmentation on projected x and y (km) or on longitude and latitude
-    # (adv$seg_coords). The metrics of the segments (diag.var) are in km.
-    seg_vars <- if (identical(adv$seg_coords, 'km')) c('x', 'y') else c('lon', 'lat')
-    mode_segclust <- segclust(track_df3,
-                              Kmax = Kmax, lmin = lmin, ncluster = ncluster,
-                              seg.var = seg_vars, order.var = 'x',
-                              diag.var = c('dx', 'dy', 'R2n', 'x', 'y', 'dist'),
-                              subsample = FALSE)
-    if (!is.null(segclust_cache)) saveRDS(mode_segclust, segclust_cache)
+  # Segmentation on projected x and y (km) or on longitude and latitude
+  # (adv$seg_coords). The metrics of the segments (diag.var) are in km.
+  seg_vars <- if (identical(adv$seg_coords, 'km')) c('x', 'y') else c('lon', 'lat')
+  run_segclust <- function() {
+    if (!is.null(segclust_cache) && file.exists(segclust_cache)) {
+      return(readRDS(segclust_cache))
+    }
+    sc <- segclust(track_df3,
+                   Kmax = Kmax, lmin = lmin, ncluster = ncluster,
+                   seg.var = seg_vars, order.var = 'x',
+                   diag.var = c('dx', 'dy', 'R2n', 'x', 'y', 'dist'),
+                   subsample = FALSE)
+    if (!is.null(segclust_cache)) saveRDS(sc, segclust_cache)
+    sc
   }
-  bic_max <- BIC(mode_segclust) %>% filter(BIC == max(BIC))
+  seg_nseg <- NULL   # NULL: number of segments selected by the package
+  if (!identical(adv$seg_method, 'segmentation')) {
+    # Default: segmentation and clustering (segclust2d::segclust)
+    mode_segclust <- run_segclust()
+    bic_max <- BIC(mode_segclust) %>% filter(BIC == max(BIC))
+    n_seg <- bic_max$nseg
+    n_cl  <- bic_max$ncluster
+  } else {
+    # Sensitivity test only: segmentation without clustering
+    # (segclust2d::segmentation, Lavielle's criterion). With
+    # adv$seg_nseg = 'segclust', the number of segments is the one selected
+    # by segclust() for the same track.
+    if (identical(adv$seg_nseg, 'segclust')) {
+      seg_nseg <- (BIC(run_segclust()) %>% filter(BIC == max(BIC)))$nseg[1]
+    }
+    mode_segclust <- segmentation(track_df3, Kmax = Kmax, lmin = lmin,
+                                  seg.var = seg_vars, order.var = 'x',
+                                  diag.var = c('dx', 'dy', 'R2n', 'x', 'y', 'dist'),
+                                  scale.variable = TRUE, subsample = FALSE)
+    n_seg <- nrow(seg_segments(mode_segclust, seg_nseg))
+    n_cl  <- NA
+  }
 
   # --- Classification of segments --------------------------------------------
   add.metrics <- c(names(adv$paired_metrics), adv$extra_metrics)
   segments1 <- segment_class(mode_segclust = mode_segclust, option.by = 'seg',
                              add.metrics = add.metrics,
                              col.lon = col.lon, col.lat = col.lat,
-                             adv = adv, lmin = lmin)
+                             adv = adv, lmin = lmin, nseg = seg_nseg)
   segments2 <- equinox_interference(df_seg = segments1$df_clust,
                                     track = track_df3, Sep_eq, Mar_eq,
                                     equinox_days = eq_days)
@@ -933,7 +967,7 @@ classify_track <- function(track, info, Kmax, lmin, ncluster, eq_window_days,
 
   seg_df <- data.frame(Ring = info$Ring, Sp = info$Sp, Colony = info$Colony,
                        ID = geo_trip,
-                       n_seg = bic_max$nseg, n_cluster = bic_max$ncluster,
+                       n_seg = n_seg, n_cluster = n_cl,
                        Breed_class = paste(segments3$Breed, collapse = '-'),
                        n_seg_B = sum(segments3$Breed == 'B', na.rm = TRUE),
                        n_seg_mig = sum(segments3$Breed == 'mig', na.rm = TRUE),
@@ -947,7 +981,7 @@ classify_track <- function(track, info, Kmax, lmin, ncluster, eq_window_days,
                                        na.rm = TRUE))
 
   # --- Class of each position ------------------------------------------------
-  track_df5 <- segclust2d::augment(mode_segclust) %>%
+  track_df5 <- seg_augment(mode_segclust, seg_nseg) %>%
     mutate(Breed = segments3$Breed[findInterval(row_number(), segments3$begin)]) %>%
     distinct() %>%
     add_column(ID = geo_trip, .before = 1) %>%
@@ -968,7 +1002,7 @@ classify_track <- function(track, info, Kmax, lmin, ncluster, eq_window_days,
 
   # --- Optional plots ----------------------------------------------------------
   plot_out <- NULL
-  if (make_plots) {
+  if (make_plots && !identical(adv$seg_method, 'segmentation')) {
     map_seg <- segmap(mode_segclust, pointsize = 3, coord.names = c("x", "y"),
                       interactive = FALSE)
     plot_list <- plot_segmentation(segclust = NULL, map = map_seg,

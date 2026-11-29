@@ -63,6 +63,14 @@ variants <- list(
   seg_km       = variant('Requested', 'Segmentation coordinates', 'Projected (km)',
                          'Longitude, latitude', '01', list(adv = list(seg_coords = 'km'))),
 
+  seg_only_lav = variant('Additional', 'Segmentation without clustering',
+                         'Lavielle nseg', 'With clustering (BIC)', '01',
+                         list(adv = list(seg_method = 'segmentation', seg_nseg = 'lavielle'))),
+
+  seg_only_n   = variant('Additional', 'Segmentation without clustering',
+                         'Same nseg as segclust', 'With clustering (BIC)', '01',
+                         list(adv = list(seg_method = 'segmentation', seg_nseg = 'segclust'))),
+
   maxstep_2220 = variant('Requested', 'Maximum step (km)', 2220, 4440, '01',
                          list(adv = list(max_step = 2220))),
   maxstep_none = variant('Requested', 'Maximum step (km)', 'None', 4440, '01',

@@ -88,6 +88,12 @@ adv <- list(
                             #   the track; the projection centred on the colony
                             #   distorts tracks far from it. All metrics and
                             #   distances are in km.
+  seg_method        = "segclust", # "segclust" (segmentation and clustering,
+                            #   default) or "segmentation" (without clustering;
+                            #   only for the sensitivity test)
+  seg_nseg          = "lavielle", # only with seg_method = "segmentation":
+                            #   number of segments by Lavielle's criterion, or
+                            #   "segclust" (the same number as segclust())
 
   # --- 2.2. Distance threshold breeding / non-breeding [P19] ------------------
   nscd_Kmax         = 3,    # segments for the segmentation of NSCD
