@@ -257,109 +257,83 @@ my_theme <- theme_bw() +
         axis.text.y = element_text(size = 14)) 
 
 
-phen_map <- function(track, col.lat = NULL, col.lon = NULL, results_list, world) {
-  # Ensure Longitude and Latitude are numeric, removing NAs
+# phen_map(): map of one track with the KDE of each stage and the dates.
+#   point_size, colony_size, path_width  sizes of the date points, the colony
+#             and the track (smaller values for multi-panel figures)
+#   margin_deg  margin around the track (degrees)
+#   land_col  colour of the land
+# Layers from bottom to top: land, KDEs, track, dates, colony.
+phen_map <- function(track, col.lat = NULL, col.lon = NULL, results_list, world,
+                     point_size = 4, colony_size = 5, path_width = 0.5,
+                     margin_deg = 10, land_col = grey(0.75)) {
   track <- track %>%
     mutate(Longitude = as.numeric(Longitude), Latitude = as.numeric(Latitude)) %>%
     filter(!is.na(Longitude) & !is.na(Latitude))
-  
-  # Debugging: Check if Longitude and Latitude are numeric
-  if (!is.numeric(track$Longitude) || !is.numeric(track$Latitude)) {
-    stop("Error: Longitude and Latitude must be numeric.")
-  }
-  
-  # Check if df_format is empty after removing NA values
   if (nrow(track) == 0) {
-    stop("Error: df_format contains no valid coordinates after removing NAs.")
+    stop("Error: the track contains no valid coordinates after removing NAs.")
   }
-  
-  df_sf <- track%>%
+
+  df_sf <- track %>%
     st_as_sf(coords = c("Longitude", "Latitude"),
              crs = 4326, agr = "constant", remove = FALSE)
-  # Define coordinate sets for mapping
+  # Limits of the map: the track plus a margin
   coordsets <- sf::st_bbox(df_sf)
-  coordsets[c("xmin", "ymin")] <- coordsets[c("xmin", "ymin")] - 10
-  coordsets[c("xmax", "ymax")] <- coordsets[c("xmax", "ymax")] + 10
-  
-  # Initialize ggplot
-  map_trip <- ggplot() +
-    # Add the world landmask
-    geom_sf(data = world, fill = grey(0.75), color = grey(0.75), lwd = 0.2) +
-    
-    # Add the track
-    geom_path(data = df_sf, aes(x = Longitude, y = Latitude), color = 'black') +
-    
-    # Add colony position
-    geom_point( 
-               aes(x = col.lon, y = col.lat), 
-               fill = 'orchid3', color = "black", 
-               shape = 23, size = 5) +
-    
-    # Longitude and Latitude axis settings
-    scale_x_continuous(name = "Longitude", breaks = seq(-180, 180, by = 15)) +
-    scale_y_continuous(name = "Latitude", breaks = seq(-90, 90, by = 15)) +
-    
-    # Axis labels and theme
-    xlab('Longitude') + ylab('Latitude') +
-    my_theme +
-    theme(legend.position = 'none',
-          axis.title.x = element_text(size = 10),
-          axis.text.x = element_text(size = 8),
-          axis.title.y = element_text(size = 10),
-          axis.text.y = element_text(size = 8))
-  
-  # Add KDE and points dynamically
+  coordsets[c("xmin", "ymin")] <- coordsets[c("xmin", "ymin")] - margin_deg
+  coordsets[c("xmax", "ymax")] <- coordsets[c("xmax", "ymax")] + margin_deg
+
+  # Colours: KDE of each stage and date points
+  #   B1 (breeding area, start of the track): orange; B2 (end): dark orange;
+  #   wintering areas: blue. Departure from B1: dark blue; arrival at B2:
+  #   light blue; arrival at a wintering area: brown; departure: orange.
+  kde_layers <- list()
+  point_df <- data.frame()
   for (k in names(results_list)) {
     result <- results_list[[k]]
-    
-    # Skip if there is no KDE data
     if (is.null(result$KDE90_sf)) next
-    
-    # Define aesthetics based on period type
     kde_color <- ifelse(k == "B1", "orange",
                         ifelse(k == "B2", "orange4", "steelblue"))
     dep_color <- ifelse(k == "B1", "steelblue4",
                         ifelse(k == "B2", "steelblue2", "orange2"))
     arr_color <- ifelse(grepl("^W", k), "orange4", dep_color)
-    
-    # Add KDE polygon
-    map_trip <- map_trip +
-      geom_sf(data = result$KDE90_sf, col = kde_color, fill = kde_color, alpha = 0.5)
-    
-    # Add arrival and departure points safely
-    if (!is.null(result$arr_point) && nrow(result$arr_point) > 0) {
-      result$arr_point <- result$arr_point %>%
-        mutate(Longitude = as.numeric(Longitude), Latitude = as.numeric(Latitude)) %>%
-        filter(!is.na(Longitude) & !is.na(Latitude))
-      
-      map_trip <- map_trip +
-        geom_point(data = result$arr_point, 
-                   aes(x = Longitude, y = Latitude), 
-                   fill = arr_color, color = arr_color, 
-                   shape = 21, size = 4)
-    }
-    
-    if (!is.null(result$dep_point) && nrow(result$dep_point) > 0) {
-      result$dep_point <- result$dep_point %>%
-        mutate(Longitude = as.numeric(Longitude), Latitude = as.numeric(Latitude)) %>%
-        filter(!is.na(Longitude) & !is.na(Latitude))
-      
-      map_trip <- map_trip +
-        geom_point(data = result$dep_point, 
-                   aes(x = Longitude, y = Latitude), 
-                   fill = dep_color, color = dep_color, 
-                   shape = 21, size = 4)
+    kde_layers[[k]] <- geom_sf(data = result$KDE90_sf, col = kde_color,
+                               fill = kde_color, alpha = 0.5, linewidth = 0.2)
+    for (pt in c("arr_point", "dep_point")) {
+      d <- result[[pt]]
+      if (!is.null(d) && nrow(d) > 0) {
+        point_df <- rbind(point_df, data.frame(
+          Longitude = as.numeric(d$Longitude), Latitude = as.numeric(d$Latitude),
+          col = ifelse(pt == "arr_point", arr_color, dep_color)))
+      }
     }
   }
-  
-  # Set coordinate limits
+  point_df <- point_df[!is.na(point_df$Longitude) & !is.na(point_df$Latitude), ]
+
+  map_trip <- ggplot() +
+    geom_sf(data = world, fill = land_col, color = land_col, lwd = 0.2) +
+    kde_layers +
+    geom_path(data = df_sf, aes(x = Longitude, y = Latitude), color = 'black',
+              linewidth = path_width)
+  if (nrow(point_df) > 0) {
+    map_trip <- map_trip +
+      geom_point(data = point_df, aes(x = Longitude, y = Latitude, fill = I(col)),
+                 color = 'black', stroke = 0.3, shape = 21, size = point_size)
+  }
   map_trip <- map_trip +
-    coord_sf(
-      xlim = c(coordsets["xmin"], coordsets["xmax"]), 
-      ylim = c(coordsets["ymin"], coordsets["ymax"]), 
-      expand = FALSE
-    )
-  
+    # Colony
+    geom_point(aes(x = col.lon, y = col.lat), fill = 'orchid3', color = "black",
+               shape = 23, size = colony_size) +
+    scale_x_continuous(name = "Longitude", breaks = seq(-180, 180, by = 15)) +
+    scale_y_continuous(name = "Latitude", breaks = seq(-90, 90, by = 15)) +
+    my_theme +
+    theme(legend.position = 'none',
+          axis.title.x = element_text(size = 10),
+          axis.text.x = element_text(size = 8),
+          axis.title.y = element_text(size = 10),
+          axis.text.y = element_text(size = 8)) +
+    coord_sf(xlim = c(coordsets["xmin"], coordsets["xmax"]),
+             ylim = c(coordsets["ymin"], coordsets["ymax"]),
+             expand = FALSE)
+
   return(map_trip)
 }
 
@@ -485,13 +459,14 @@ wintering_summary <- function(dates, track) {
 #             length of a segment (lmin in parameters.R)
 #   kde_level, adv   parameters (parameters.R)
 #   world     world map (sf) for the plot; make_plot TRUE to return the map
+#   map_args  optional list of arguments for phen_map() (sizes, margin)
 #
 # Returns a list with: dates (one row with the phenological dates) and map.
 
 phenology_track <- function(track.ph, info, min_stage_length, kde_level, adv,
                             use_equinox = TRUE, world = NULL,
                             make_plot = FALSE, areas = NULL,
-                            area_col = NULL) {
+                            area_col = NULL, map_args = list()) {
 
   track.ph <- track.ph %>% arrange(date)
   # Parameters added in the revision (default values if missing in 'adv')
@@ -596,8 +571,10 @@ phenology_track <- function(track.ph, info, min_stage_length, kde_level, adv,
 
   map <- NULL
   if (make_plot) {
-    map <- phen_map(track = track_f, col.lat = info$Colony.lat,
-                    col.lon = info$Colony.lon, results_list, world)
+    map <- do.call(phen_map, c(list(track = track_f, col.lat = info$Colony.lat,
+                                    col.lon = info$Colony.lon,
+                                    results_list = results_list, world = world),
+                               map_args))
   }
   # --- Optional: name of each wintering area ----------------------------------
   if (!is.null(areas)) {
