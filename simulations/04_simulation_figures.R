@@ -19,7 +19,8 @@
 # =============================================================================
 
 pacman::p_load('tidyverse', 'patchwork', 'scales')
-source('simulations/simulation_functions.R')   # labels, colours, plot_sim_tracks()
+source('simulations/simulation_functions.R')   # labels, colours, plot_sim_tracks(),
+                                               # theme_paper() and save_fig()
 
 sim_dir <- file.path('simulations', 'data')
 res_dir <- file.path('output', 'simulations', '_results')
@@ -30,12 +31,6 @@ truth_dates <- read_csv(file.path(sim_dir, 'sim_truth_dates.csv'), show_col_type
 truth_pos   <- read_csv(file.path(sim_dir, 'sim_truth_positions.csv'), show_col_types = FALSE)
 p           <- readRDS(file.path(sim_dir, 'sim_settings.rds'))
 
-save_fig <- function(g, name, width, height) {
-  ggsave(file.path(res_dir, paste0(name, '.png')), g, width = width, height = height,
-         units = 'cm', dpi = 300)
-  ggsave(file.path(res_dir, paste0(name, '.pdf')), g, width = width, height = height,
-         units = 'cm')
-}
 distance_fills <- setNames(c('#c6dbef', '#6baed6', '#2171b5'), distance_labels)
 
 
@@ -50,8 +45,8 @@ for (d in c('short', 'medium', 'long')) {
   ids <- first_ids %>% filter(distance == d) %>% pull(sim_id)
   dat <- truth_pos %>% filter(geo_trip %in% ids) %>%
     left_join(metadata %>% select(geo_trip, movement, error), by = 'geo_trip')
-  save_fig(plot_sim_tracks(dat, title = distance_labels[[d]]),
-           paste0('fig_sim_examples_', d), 24, 19)
+  save_fig(plot_sim_tracks(dat, title = distance_labels[[d]]), res_dir,
+           paste0('fig_sim_examples_', d), 17, 15)
 }
 
 
@@ -87,8 +82,8 @@ write_csv(pars, file.path(res_dir, 'sim_track_parameters.csv'))
 
 par_labels <- c(
   dist_km = 'Distance to wintering area (km)',
-  speed_out = 'Migration speed, outward (km/day)',
-  range_radius_km = 'Radius of the stationary areas (km, 95%)',
+  speed_out = 'Outward migration speed (km/day)',
+  range_radius_km = 'Radius of stationary areas (km, 95%)',
   breeding_range_km = 'Breeding-season range (km, 95%)',
   tau_z_days = 'Position autocorrelation, tau.z (days)',
   tau_v_hours = 'Velocity autocorrelation, tau.v (hours)',
@@ -107,14 +102,14 @@ pars_long <- pars %>%
 
 g_par <- ggplot(pars_long, aes(distance, value, fill = distance)) +
   geom_boxplot(outlier.shape = NA, width = 0.6, linewidth = 0.3) +
-  geom_jitter(width = 0.15, size = 0.4, alpha = 0.4) +
+  geom_jitter(width = 0.15, size = 0.3, alpha = 0.35) +
   scale_fill_manual(values = distance_fills, name = 'Migration distance') +
   scale_x_discrete(labels = c('Short', 'Medium', 'Long')) +
-  facet_wrap(~ parameter, scales = 'free_y', ncol = 4,
-             labeller = label_wrap_gen(28)) +
+  facet_wrap(~ parameter, scales = 'free_y', ncol = 3,
+             labeller = label_wrap_gen(24)) +
   labs(x = NULL, y = NULL) +
   theme_sim
-save_fig(g_par, 'fig_sim_parameters', 22, 18)
+save_fig(g_par, res_dir, 'fig_sim_parameters', 17, 20)
 
 
 # =============================================================================
@@ -135,20 +130,23 @@ errs <- per_track %>%
   mutate(date = factor(date_cols[date], levels = date_cols)) %>%
   label_scenarios()
 
+# Short labels for the x axis
+movement_short <- setNames(c('Base', 'Foraging\ntrips', 'Stop-\nover', 'Two\nwintering\nareas'),
+                           movement_labels)
 g_err <- ggplot(errs, aes(movement, diff, fill = distance)) +
   geom_hline(yintercept = 0, colour = 'grey30', linewidth = 0.3) +
   geom_hline(yintercept = c(-3, 3), colour = 'grey60', linewidth = 0.3, linetype = 2) +
-  geom_boxplot(outlier.size = 0.6, outlier.shape = 21, linewidth = 0.3,
-               position = position_dodge(width = 0.8), width = 0.7) +
+  geom_boxplot(outlier.size = 0.5, outlier.shape = 21, outlier.stroke = 0.2,
+               linewidth = 0.25, position = position_dodge(width = 0.8), width = 0.7) +
   scale_fill_manual(values = distance_fills, name = 'Migration distance') +
   scale_y_continuous(trans = pseudo_log_trans(sigma = 1, base = 10),
                      breaks = c(-100, -30, -10, -3, 0, 3, 10, 30, 100)) +
-  scale_x_discrete(labels = label_wrap(10)) +
-  facet_grid(error ~ date) +
+  scale_x_discrete(labels = movement_short) +
+  facet_grid(date ~ error) +
   labs(x = NULL, y = 'Estimated - true date (days)',
        caption = 'Dashed lines: 3 days before and after the true date. Pseudo-logarithmic scale.') +
   theme_sim
-save_fig(g_err, 'fig_sim_date_errors', 24, 18)
+save_fig(g_err, res_dir, 'fig_sim_date_errors', 17, 20)
 
 # --- 3.2. Results as a function of the ratios ---------------------------------------
 res <- per_track %>%
@@ -159,8 +157,8 @@ movement_colours <- setNames(c('grey30', 'orange2', '#7b3294', 'steelblue'), mov
 
 ratio_plot <- function(d, x, xlab, y, ylab, ytrans = 'identity', ybreaks = waiver()) {
   ggplot(d, aes(.data[[x]], .data[[y]])) +
-    geom_point(aes(fill = movement), shape = 21, colour = 'black', stroke = 0.15,
-               size = 1.6, alpha = 0.8) +
+    geom_point(aes(fill = movement), shape = 21, colour = 'black', stroke = 0.1,
+               size = 1.1, alpha = 0.75) +
     # trend (loess), without confidence band
     geom_smooth(method = 'loess', formula = y ~ x, se = FALSE, colour = 'black',
                 linewidth = 0.6) +
@@ -180,11 +178,11 @@ g_ratio <- (ratio_plot(res, 'ratio_range', NULL, 'date_error',
                        'Migration distance / breeding-season range (log scale)',
                        'class_agreement', 'Positions correctly classified\n(proportion per track)')) +
   plot_layout(guides = 'collect') & theme(legend.position = 'bottom')
-save_fig(g_ratio, 'fig_sim_ratios', 24, 18)
+save_fig(g_ratio, res_dir, 'fig_sim_ratios', 17, 15)
 
 g_ratio_err <- ratio_plot(res %>% filter(!is.na(ratio_error)), 'ratio_error',
                           'Migration distance / mean observation error (log scale)',
                           'date_error', 'Mean absolute date error\n(days per track)',
                           ytrans = pseudo_log_trans(sigma = 1, base = 10),
                           ybreaks = c(0, 1, 3, 10, 30, 100))
-save_fig(g_ratio_err, 'fig_sim_ratio_error', 18, 10)
+save_fig(g_ratio_err, res_dir, 'fig_sim_ratio_error', 17, 8)

@@ -30,6 +30,7 @@
 # =============================================================================
 
 pacman::p_load('tidyverse')
+source(file.path('functions', 'figure_style.R'))   # theme_paper(), colours, save_fig()
 source('analyses/sensitivity/sensitivity_functions.R')   # three_classes(), main_dates(), boot_ci()
 source('analyses/baselines/baseline_functions.R')        # final_classes(), dates_from_classes()
 env <- new.env()
@@ -228,32 +229,43 @@ if (any(!is.na(per_track$distance))) {
 # Mean (and bootstrap 95% CI) of the class agreement and of the proportion of
 # dates within 3 days, per method and type of data
 
-error_labels <- c(none = 'Simulated, no error', gls = 'Simulated, GLS-like error',
-                  gls_eq = 'Simulated, GLS-like error,\nmigration at equinoxes',
-                  `real (GLS)` = 'Calonectris GLS tracks\n(supervised reference)')
+# Panel labels (plotmath, to write Calonectris in italics)
+error_labels <- c(none = 'atop(bold("Simulated,"), bold("no error"))',
+                  gls = 'atop(bold("Simulated,"), bold("GLS error"))',
+                  gls_eq = 'atop(bold("Simulated, GLS error,"), bold("equinox migration"))',
+                  `real (GLS)` = 'atop(bolditalic("Calonectris")*bold(","), bold("real GLS tracks"))')
+measure_labels <- c(within3 = 'bold("Dates within 3 days")',
+                    class_agreement = 'bold("Correct classification")')
+# Short names of the methods for the figure
+method_short <- c(autophen = 'AutoPhen_GLS (this workflow)',
+                  segclust_simple_50  = 'segclust2d + rule (50 km/day)',
+                  segclust_simple_100 = 'segclust2d + rule (100 km/day)',
+                  segclust_simple_200 = 'segclust2d + rule (200 km/day)',
+                  migrateR = 'migrateR (NSD models)',
+                  hmm = 'Hidden Markov model (3 states)')
 # The workflow classes with dates from the class changes are only in the
 # tables (supplementary information), not in the figure
-fig_dat <- per_track %>% filter(method != 'autophen_transition') %>%
+fig_dat <- per_track %>% filter(method %in% names(method_short)) %>%
   pivot_longer(c(class_agreement, within3), names_to = 'measure', values_to = 'v') %>%
   group_by(error, method, measure) %>%
   summarise(mean = mean(v, na.rm = TRUE),
             lo = boot_ci(v)[1], hi = boot_ci(v)[2], .groups = 'drop') %>%
-  mutate(method = factor(method_labels[method],
-                         levels = rev(method_labels[names(method_labels) != 'autophen_transition'])),
+  mutate(is_main = method == 'autophen',
+         method = factor(method_short[method], levels = rev(method_short)),
          error = factor(error_labels[error], levels = error_labels),
-         measure = recode(measure, class_agreement = 'Positions correctly classified',
-                          within3 = 'Dates within 3 days'))
+         measure = factor(measure_labels[measure], levels = measure_labels))
 
-fig <- ggplot(fig_dat, aes(x = 100 * mean, y = method, colour = method == method_labels[['autophen']])) +
-  geom_errorbarh(aes(xmin = 100 * lo, xmax = 100 * hi), height = 0.25) +
-  geom_point(size = 2.5) +
-  scale_colour_manual(values = c(`TRUE` = 'black', `FALSE` = 'grey55'), guide = 'none') +
-  facet_grid(error ~ measure) +
-  labs(x = 'Percentage (mean per track and 95% CI)', y = NULL) +
-  theme_bw(base_size = 11) +
-  theme(strip.background = element_blank(), strip.text = element_text(face = 'bold'),
-        strip.text.y = element_text(angle = 0, hjust = 0), panel.grid.minor = element_blank())
-ggsave(file.path(res_dir, 'fig_baselines.png'), fig, width = 22, height = 16,
-       units = 'cm', dpi = 300)
-ggsave(file.path(res_dir, 'fig_baselines.pdf'), fig, width = 22, height = 16, units = 'cm')
+fig <- ggplot(fig_dat, aes(x = 100 * mean, y = method, colour = is_main)) +
+  geom_errorbar(aes(xmin = 100 * lo, xmax = 100 * hi), width = 0.3,
+                linewidth = 0.4, orientation = 'y') +
+  geom_point(size = 1.6) +
+  scale_colour_manual(values = c(`TRUE` = col_main, `FALSE` = col_other), guide = 'none') +
+  scale_x_continuous(limits = c(0, 100), breaks = c(0, 50, 100)) +
+  facet_grid(measure ~ error, labeller = label_parsed) +
+  labs(x = 'Percentage (mean per track and bootstrap 95% CI)', y = NULL) +
+  theme_paper() +
+  theme(panel.grid.major.y = element_blank(),
+        panel.spacing.x = unit(0.45, 'cm'),
+        strip.text = element_text(size = rel(0.85)))
+save_fig(fig, res_dir, 'fig_baselines', 17, 10)
 cat('Results in', res_dir, '\n')

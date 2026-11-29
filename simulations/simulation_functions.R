@@ -366,14 +366,9 @@ label_scenarios <- function(d) {
                   ~ factor(distance_labels[.x], levels = distance_labels)))
 }
 
-theme_sim <- ggplot2::theme_bw(base_size = 10) +
-  ggplot2::theme(panel.grid.minor = ggplot2::element_blank(),
-                 panel.grid.major = ggplot2::element_line(colour = 'grey92'),
-                 panel.border = ggplot2::element_rect(colour = 'black', fill = NA),
-                 strip.background = ggplot2::element_rect(fill = 'white', colour = 'black'),
-                 strip.text = ggplot2::element_text(face = 'bold'),
-                 legend.position = 'bottom',
-                 legend.title = ggplot2::element_text(face = 'bold'))
+# Common style of the figures (theme_paper(), colours, save_fig())
+source(file.path('functions', 'figure_style.R'))
+theme_sim <- theme_paper()
 
 # Example tracks: rows = observation error, columns = movement type.
 # dat: rows of sim_truth_positions.csv (+ movement and error), one track per
@@ -386,17 +381,19 @@ plot_sim_tracks <- function(dat, title = NULL) {
     ggplot2::geom_path(ggplot2::aes(x_true_km, y_true_km), colour = 'grey20',
                        linewidth = 0.25, alpha = 0.7) +
     ggplot2::geom_point(ggplot2::aes(x_km, y_km, fill = Class), shape = 21,
-                        colour = 'black', stroke = 0.15, size = 1.3) +
-    ggplot2::annotate('point', x = 0, y = 0, shape = 23, size = 2.6,
-                      fill = NA, colour = 'black', stroke = 0.9) +
+                        colour = 'black', stroke = 0.1, size = 0.9) +
+    ggplot2::annotate('point', x = 0, y = 0, shape = 23, size = 2.2,
+                      fill = 'white', colour = 'black', stroke = 0.7) +
     ggplot2::scale_fill_manual(values = class_colours, name = 'True class',
                                drop = FALSE) +
     ggplot2::guides(fill = ggplot2::guide_legend(override.aes = list(size = 3))) +
     ggplot2::coord_equal() +
-    ggplot2::scale_x_continuous(labels = function(x) format(x, big.mark = ',')) +
-    ggplot2::scale_y_continuous(labels = function(x) format(x, big.mark = ',')) +
-    ggplot2::facet_grid(error ~ movement) +
-    ggplot2::labs(title = title, x = 'x (km)', y = 'y (km)',
+    # axes in thousands of km, so the labels do not overlap
+    ggplot2::scale_x_continuous(labels = function(x) x / 1000) +
+    ggplot2::scale_y_continuous(labels = function(x) x / 1000) +
+    ggplot2::facet_grid(error ~ movement,
+                        labeller = ggplot2::label_wrap_gen(16)) +
+    ggplot2::labs(title = title, x = 'x (1000 km)', y = 'y (1000 km)',
                   caption = paste('Line: true track. Points: observed positions,',
                                   'coloured by true class. Diamond: breeding site.')) +
     theme_sim

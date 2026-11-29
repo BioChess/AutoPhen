@@ -16,29 +16,44 @@
 
 pacman::p_load('tidyverse', 'patchwork', 'scales')
 source('analyses/sensitivity/sensitivity_variants.R')
+source(file.path('functions', 'figure_style.R'))   # theme_paper(), colours, save_fig()
 
 res_dir   <- file.path('output', 'sensitivity', '_results')
 per_track <- read_csv(file.path(res_dir, 'sens_per_track.csv'),
                       show_col_types = FALSE, col_types = cols(ID = 'c'))
 summ      <- read_csv(file.path(res_dir, 'sens_summary.csv'), show_col_types = FALSE)
 
-col_default <- '#2a6f97'   # main analysis
-col_variant <- 'grey55'    # other values
+col_default <- col_main    # main analysis
+col_variant <- col_other   # other values
 
-theme_sens <- theme_bw(base_size = 10) +
-  theme(panel.grid.minor = element_blank(),
-        panel.grid.major.x = element_blank(),
-        strip.background = element_rect(fill = 'grey95', colour = NA),
-        strip.text = element_text(face = 'bold'),
+theme_sens <- theme_paper() +
+  theme(panel.grid.major.x = element_blank(),
         legend.position = 'none')
 
-save_fig <- function(p, name, width, height) {
-  ggsave(file.path(res_dir, paste0(name, '.png')), p, width = width,
-         height = height, units = 'cm', dpi = 300)
-  ggsave(file.path(res_dir, paste0(name, '.pdf')), p, width = width,
-         height = height, units = 'cm')
+# Short names of the parameters for the figures
+param_short <- c(
+  'Minimum segment duration (days)' = 'Minimum segment\nduration (days)',
+  'Segmentation coordinates' = 'Segmentation\ncoordinates',
+  'KDE bandwidth (x href)' = 'KDE bandwidth\n(x href)',
+  'Straightness and ang_vector threshold' = 'Straightness and\nang_vector threshold',
+  'Colony days radius (km)' = 'Colony days\nradius (km)',
+  'Colony days random seed' = 'Colony days\nrandom seed',
+  'Rule C6 (far breeding next to wintering)' = 'Rule C6')
+short_param <- function(x) {
+  x <- as.character(x)
+  unname(ifelse(x %in% names(param_short), param_short[x], x))
 }
-
+param_levels <- unique(short_param(map_chr(variants[-1], 'parameter')))
+# Short names of some values
+value_short <- c('Random (100 km)' = 'Random', 'Longitude, latitude' = 'Lon, lat',
+                 'Projected (km)' = 'km')
+short_value <- function(x) unname(ifelse(x %in% names(value_short), value_short[x], x))
+# In the panels, the four values of 'Colony days' are written in two lines
+# (alternately), so they do not overlap
+panel_value <- function(x) {
+  x <- short_value(x)
+  unname(ifelse(x %in% c('Anchored', 'Removed'), paste0('\n', x), x))
+}
 
 # =============================================================================
 # 1. ONE PANEL PER PARAMETER ----
@@ -70,19 +85,17 @@ panel_data <- panel_data %>%
   ungroup() %>%
   arrange(parameter, x_order) %>%
   mutate(x = factor(x, levels = unique(x)),
-         parameter = factor(parameter, levels = unique(
-           map_chr(variants[-1], 'parameter'))))
+         parameter = factor(short_param(parameter), levels = param_levels))
 
 panel_plot <- function(d, y, ylab, ytrans = 'identity', ybreaks = waiver()) {
   ggplot(d, aes(x, .data[[y]], fill = is_default, colour = is_default)) +
-    geom_boxplot(outlier.shape = NA, width = 0.6, alpha = 0.25, linewidth = 0.4) +
-    geom_jitter(width = 0.15, height = 0, size = 0.6, alpha = 0.5) +
+    geom_boxplot(outlier.shape = NA, width = 0.6, alpha = 0.25, linewidth = 0.3) +
+    geom_jitter(width = 0.15, height = 0, size = 0.4, alpha = 0.5) +
     scale_fill_manual(values = c(`TRUE` = col_default, `FALSE` = col_variant)) +
     scale_colour_manual(values = c(`TRUE` = col_default, `FALSE` = col_variant)) +
-    scale_x_discrete(labels = function(x) str_wrap(sub('.*[|]', '', x), 9)) +
+    scale_x_discrete(labels = function(x) panel_value(sub('.*[|]', '', x))) +
     scale_y_continuous(trans = ytrans, breaks = ybreaks) +
-    facet_wrap(~ parameter, scales = 'free_x', ncol = 4,
-               labeller = label_wrap_gen(25)) +
+    facet_wrap(~ parameter, scales = 'free_x', ncol = 4) +
     labs(x = NULL, y = ylab) +
     theme_sens
 }
@@ -90,14 +103,14 @@ panel_plot <- function(d, y, ylab, ytrans = 'identity', ybreaks = waiver()) {
 # Classification: only the parameters that change the classification
 p_class <- panel_plot(panel_data %>% filter(step == '01'),
                       'class_agreement', 'Agreement with the reference classification\n(proportion of positions per track)')
-save_fig(p_class, 'fig_sens_class', 18, 14)
+save_fig(p_class, res_dir, 'fig_sens_class', 17, 17)
 
 # Dates: all parameters
 p_dates <- panel_plot(panel_data, 'mean_abs_error',
                       'Mean absolute difference with the reference dates\n(days per track)',
                       ytrans = pseudo_log_trans(sigma = 1, base = 10),
                       ybreaks = c(0, 1, 2, 3, 5, 10, 20, 50, 100))
-save_fig(p_dates, 'fig_sens_dates', 18, 18)
+save_fig(p_dates, res_dir, 'fig_sens_dates', 17, 21)
 
 
 # =============================================================================
@@ -117,29 +130,29 @@ sum_long <- summ %>%
          metric = recode(metric,
                          d_class   = 'Agreement of the classification',
                          d_within3 = 'Dates within 3 days of the reference'),
-         parameter = factor(parameter, levels = unique(
-           map_chr(variants[-1], 'parameter'))),
-         label = value)
+         parameter = factor(short_param(parameter), levels = param_levels),
+         label = short_value(value))
 
 p_sum <- ggplot(sum_long, aes(diff, label, colour = group)) +
   geom_vline(xintercept = 0, colour = 'grey40', linewidth = 0.4) +
-  geom_errorbar(aes(xmin = low, xmax = high), width = 0, linewidth = 0.6,
+  geom_errorbar(aes(xmin = low, xmax = high), width = 0, linewidth = 0.5,
                 orientation = 'y',
                  na.rm = TRUE) +
-  geom_point(size = 2, na.rm = TRUE) +
+  geom_point(size = 1.6, na.rm = TRUE) +
   # variants that only change the dates: the classification is the same
   geom_text(data = filter(sum_long, is.na(diff)), aes(x = 0, label = 'not affected'),
-            colour = 'grey50', size = 2.8, hjust = 1.1) +
-  scale_colour_manual(values = c(Requested = col_default, Additional = 'grey35'),
+            colour = 'grey50', size = 2.4, hjust = 1.1) +
+  scale_colour_manual(values = c(Requested = col_default, Additional = col_dark),
                       name = NULL) +
   facet_grid(parameter ~ metric, scales = 'free', space = 'free_y',
-             switch = 'y', labeller = label_wrap_gen(22)) +
+             switch = 'y', labeller = labeller(metric = label_wrap_gen(20))) +
   labs(x = 'Difference with the main analysis\n(percentage points; mean and bootstrap 95% CI)',
        y = NULL) +
   theme_sens +
   theme(strip.placement = 'outside',
         strip.text.y.left = element_text(angle = 0, hjust = 1, face = 'plain'),
+        strip.background.y = element_blank(),
         panel.grid.major.y = element_blank(),
         panel.spacing.x = unit(0.6, 'cm'),
         legend.position = 'bottom')
-save_fig(p_sum, 'fig_sens_summary', 17, 22)
+save_fig(p_sum, res_dir, 'fig_sens_summary', 17, 22)
