@@ -43,6 +43,40 @@
       "Author": "Simon Wotherspoon [aut, cre], Michael Sumner [aut], Simeon Lisovski [aut]",
       "Maintainer": "Simon Wotherspoon <Simon.Wotherspoon@utas.edu.au>"
     },
+    "Brobdingnag": {
+      "Package": "Brobdingnag",
+      "Version": "1.3-1",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "Very Large Numbers in R",
+      "Authors@R": "person(given=c(\"Robin\", \"K. S.\"), family=\"Hankin\", role = c(\"aut\",\"cre\"), email=\"hankin.robin@gmail.com\", comment = c(ORCID = \"0000-0001-5982-0415\"))",
+      "Maintainer": "Robin K. S. Hankin <hankin.robin@gmail.com>",
+      "Depends": [
+        "R (>= 3.5.0)"
+      ],
+      "Description": "Very large numbers in R.  Real numbers are held using their natural logarithms, plus a logical flag indicating sign.  Functionality for complex numbers is also provided.  The package includes a vignette that gives a step-by-step introduction to using S4 methods.",
+      "Imports": [
+        "methods",
+        "Matrix (>= 1.5-0)",
+        "graphics"
+      ],
+      "Suggests": [
+        "cubature",
+        "testthat",
+        "knitr",
+        "markdown",
+        "rmarkdown"
+      ],
+      "VignetteBuilder": "knitr",
+      "License": "GPL",
+      "Repository": "CRAN",
+      "URL": "https://github.com/RobinHankin/Brobdingnag, https://robinhankin.github.io/Brobdingnag/",
+      "BugReports": "https://github.com/RobinHankin/Brobdingnag/issues",
+      "Encoding": "UTF-8",
+      "Config/roxygen2/version": "8.1.0",
+      "NeedsCompilation": "no",
+      "Author": "Robin K. S. Hankin [aut, cre] (ORCID: <https://orcid.org/0000-0001-5982-0415>)"
+    },
     "CircStats": {
       "Package": "CircStats",
       "Version": "0.2-7",
@@ -2219,6 +2253,48 @@
       "Maintainer": "Davis Vaughan <davis@posit.co>",
       "Repository": "CRAN"
     },
+    "crawl": {
+      "Package": "crawl",
+      "Version": "2.3.1",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "Fit Continuous-Time Correlated Random Walk Models to Animal Movement Data",
+      "Date": "2026-02-25",
+      "Authors@R": "c(person(\"Devin S.\", \"Johnson\", email = \"devin.johnson@noaa.gov\", role = c(\"aut\", \"cre\")), person(\"Josh\", \"London\", email = \"josh.london@noaa.gov\", role = c(\"aut\")), person(\"Brett T.\", \"McClintock\", email = \"brett.mcclintock@noaa.gov\", role = c(\"ctb\")), person(\"Kenady\", \"Wilson\", email = \"kenady@wildlifecomputers.com\", role = c(\"ctb\")) )",
+      "Depends": [
+        "R (>= 3.4.0)"
+      ],
+      "Imports": [
+        "mvtnorm",
+        "Rcpp (>= 0.11.1)",
+        "methods",
+        "dplyr",
+        "sf",
+        "sp",
+        "tibble",
+        "magrittr",
+        "lubridate",
+        "purrr",
+        "rlang"
+      ],
+      "LinkingTo": [
+        "Rcpp",
+        "RcppArmadillo"
+      ],
+      "Description": "Fit continuous-time correlated random walk models with time indexed covariates to animal telemetry data. The model is fit using the Kalman-filter on a state space version of the continuous-time stochastic movement process.",
+      "License": "CC0",
+      "Encoding": "UTF-8",
+      "LazyLoad": "yes",
+      "ByteCompile": "TRUE",
+      "NeedsCompilation": "yes",
+      "RoxygenNote": "7.3.3",
+      "URL": "https://github.com/NMML/crawl",
+      "BugReports": "https://github.com/NMML/crawl/issues",
+      "LazyData": "true",
+      "Author": "Devin S. Johnson [aut, cre], Josh London [aut], Brett T. McClintock [ctb], Kenady Wilson [ctb]",
+      "Maintainer": "Devin S. Johnson <devin.johnson@noaa.gov>",
+      "Repository": "CRAN"
+    },
     "crayon": {
       "Package": "crayon",
       "Version": "1.5.3",
@@ -2557,6 +2633,78 @@
       "NeedsCompilation": "no",
       "Author": "Ulrich Halekoh [aut, cph], Søren Højsgaard [aut, cre, cph]",
       "Maintainer": "Søren Højsgaard <sorenh@math.aau.dk>",
+      "Repository": "CRAN"
+    },
+    "doParallel": {
+      "Package": "doParallel",
+      "Version": "1.0.17",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "Foreach Parallel Adaptor for the 'parallel' Package",
+      "Authors@R": "c(person(\"Folashade\", \"Daniel\", role=\"cre\", email=\"fdaniel@microsoft.com\"), person(\"Microsoft\", \"Corporation\", role=c(\"aut\", \"cph\")), person(\"Steve\", \"Weston\", role=\"aut\"), person(\"Dan\", \"Tenenbaum\", role=\"ctb\"))",
+      "Description": "Provides a parallel backend for the %dopar% function using the parallel package.",
+      "Depends": [
+        "R (>= 2.14.0)",
+        "foreach (>= 1.2.0)",
+        "iterators (>= 1.0.0)",
+        "parallel",
+        "utils"
+      ],
+      "Suggests": [
+        "caret",
+        "mlbench",
+        "rpart",
+        "RUnit"
+      ],
+      "Enhances": [
+        "compiler"
+      ],
+      "License": "GPL-2",
+      "URL": "https://github.com/RevolutionAnalytics/doparallel",
+      "BugReports": "https://github.com/RevolutionAnalytics/doparallel/issues",
+      "NeedsCompilation": "no",
+      "Author": "Folashade Daniel [cre], Microsoft Corporation [aut, cph], Steve Weston [aut], Dan Tenenbaum [ctb]",
+      "Maintainer": "Folashade Daniel <fdaniel@microsoft.com>",
+      "Repository": "CRAN"
+    },
+    "doRNG": {
+      "Package": "doRNG",
+      "Version": "1.8.6.3",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "Generic Reproducible Parallel Backend for 'foreach' Loops",
+      "Date": "2026-02-05",
+      "Encoding": "UTF-8",
+      "Authors@R": "c( person(\"Renaud\", \"Gaujoux\", email = \"renozao@protonmail.com\", role = c(\"aut\")), person(given = c(\"Emilio\", \"L.\"), family = \"Sáenz Guillén\", email = \"Emilio.Saenz-Guillen@citystgeorges.ac.uk\", role = \"cre\") )",
+      "Description": "Provides functions to perform reproducible parallel foreach loops, using independent random streams as generated by L'Ecuyer's combined multiple-recursive generator [L'Ecuyer (1999), <DOI:10.1287/opre.47.1.159>]. It enables to easily convert standard '%dopar%' loops into fully reproducible loops, independently of the number of workers, the task scheduling strategy, or the chosen parallel environment and associated foreach backend.",
+      "License": "GPL (>= 2)",
+      "LazyLoad": "yes",
+      "URL": "https://github.com/emilioluissaenzguillen/doRNG",
+      "BugReports": "https://github.com/emilioluissaenzguillen/doRNG/issues",
+      "Depends": [
+        "R (>= 3.0.0)",
+        "foreach",
+        "rngtools (>= 1.5)"
+      ],
+      "Imports": [
+        "stats",
+        "utils",
+        "iterators"
+      ],
+      "Suggests": [
+        "doParallel",
+        "doMPI",
+        "doRedis",
+        "rbenchmark",
+        "knitr",
+        "rbibutils (>= 1.3)",
+        "testthat",
+        "covr"
+      ],
+      "RoxygenNote": "7.3.3",
+      "NeedsCompilation": "no",
+      "Author": "Renaud Gaujoux [aut], Emilio L. Sáenz Guillén [cre]",
+      "Maintainer": "Emilio L. Sáenz Guillén <Emilio.Saenz-Guillen@citystgeorges.ac.uk>",
       "Repository": "CRAN"
     },
     "dotCall64": {
@@ -5436,6 +5584,38 @@
       "Author": "Stef van Buuren [aut, cre], Karin Groothuis-Oudshoorn [aut], Gerko Vink [ctb], Rianne Schouten [ctb], Alexander Robitzsch [ctb], Patrick Rockenschaub [ctb], Lisa Doove [ctb], Shahab Jolani [ctb], Margarita Moreno-Betancur [ctb], Ian White [ctb], Philipp Gaffert [ctb], Florian Meinfelder [ctb], Bernie Gray [ctb], Vincent Arel-Bundock [ctb], Mingyang Cai [ctb], Thom Volker [ctb], Edoardo Costantini [ctb], Caspar van Lissa [ctb], Hanne Oberman [ctb], Stephen Wade [ctb], Florian van Leeuwen [ctb], Frederik Fabricius-Bjerre [ctb]",
       "Repository": "CRAN"
     },
+    "migrateR": {
+      "Package": "migrateR",
+      "Version": "1.0.9",
+      "Source": "GitHub",
+      "Type": "Package",
+      "Title": "Animal Movement Classification",
+      "Depends": [
+        "adehabitatLT",
+        "car"
+      ],
+      "Date": "2019-11-13",
+      "Author": "Derek Spitz",
+      "Maintainer": "Derek Spitz <spitzderek@gmail.com>",
+      "Description": "Quantification and classification of animal movement using non-linear models adapted from Bunnefeld et al 2011. and Spitz et al. 2016",
+      "License": "GPL-2",
+      "Suggests": [
+        "knitr"
+      ],
+      "VignetteBuilder": "knitr",
+      "Imports": [
+        "adehabitatLT",
+        "car"
+      ],
+      "RemoteType": "github",
+      "RemoteHost": "api.github.com",
+      "RemoteRepo": "migrateR",
+      "RemoteUsername": "dbspitz",
+      "RemoteRef": "HEAD",
+      "RemoteSha": "6e5c413cab9d8d062fb852d152b5542d6e50eef5",
+      "RemoteSubdir": "migrateR",
+      "NeedsCompilation": "no"
+    },
     "mime": {
       "Package": "mime",
       "Version": "0.13",
@@ -5573,6 +5753,78 @@
       "NeedsCompilation": "no",
       "Author": "Hadley Wickham [aut, cre], Posit Software, PBC [cph, fnd]",
       "Maintainer": "Hadley Wickham <hadley@posit.co>",
+      "Repository": "CRAN"
+    },
+    "momentuHMM": {
+      "Package": "momentuHMM",
+      "Version": "1.5.8",
+      "Source": "Repository",
+      "Type": "Package",
+      "Title": "Maximum Likelihood Analysis of Animal Movement Behavior Using Multivariate Hidden Markov Models",
+      "Date": "2025-11-24",
+      "Depends": [
+        "R (>= 2.10)"
+      ],
+      "Authors@R": "c(person(given = \"Brett\", family = \"McClintock\", role = c(\"aut\", \"cre\"), email = \"brett.mcclintock@noaa.gov\"), person(given = \"Theo\", family = \"Michelot\", role = \"aut\"))",
+      "Description": "Extended tools for analyzing telemetry data using generalized hidden Markov models. Features of momentuHMM (pronounced ``momentum'') include data pre-processing and visualization, fitting HMMs to location and auxiliary biotelemetry or environmental data, biased and correlated random walk movement models, hierarchical HMMs, multiple imputation for incorporating location measurement error and missing data, user-specified design matrices and constraints for covariate modelling of parameters, random effects, decoding of the state process, visualization of fitted models, model checking and selection, and simulation. See McClintock and Michelot (2018) <doi:10.1111/2041-210X.12995>.",
+      "License": "GPL-3",
+      "LazyData": "TRUE",
+      "Imports": [
+        "Rcpp",
+        "doParallel",
+        "foreach",
+        "numDeriv",
+        "CircStats",
+        "crawl (>= 2.2.1)",
+        "mvtnorm",
+        "sp",
+        "MASS",
+        "Brobdingnag",
+        "doRNG",
+        "rlang",
+        "raster"
+      ],
+      "LinkingTo": [
+        "Rcpp",
+        "RcppArmadillo"
+      ],
+      "Suggests": [
+        "testthat",
+        "setRNG",
+        "splines",
+        "splines2 (>= 0.2.8)",
+        "R.rsp",
+        "conicfit",
+        "ggplot2",
+        "ggmap",
+        "lubridate",
+        "dplyr",
+        "magrittr",
+        "scatterplot3d",
+        "BB",
+        "expm",
+        "matrixcalc",
+        "moveHMM",
+        "extraDistr",
+        "data.tree (>= 1.0.0)",
+        "geosphere",
+        "mitools",
+        "doFuture",
+        "future",
+        "car",
+        "survival",
+        "prodlim",
+        "nleqslv",
+        "qdapRegex"
+      ],
+      "RoxygenNote": "7.3.3",
+      "Encoding": "UTF-8",
+      "NeedsCompilation": "yes",
+      "VignetteBuilder": "R.rsp",
+      "URL": "https://github.com/bmcclintock/momentuHMM, https://github.com/bmcclintock/momentuHMM/discussions",
+      "BugReports": "https://github.com/bmcclintock/momentuHMM/issues",
+      "Author": "Brett McClintock [aut, cre], Theo Michelot [aut]",
+      "Maintainer": "Brett McClintock <brett.mcclintock@noaa.gov>",
       "Repository": "CRAN"
     },
     "move": {
@@ -7401,6 +7653,38 @@
       "NeedsCompilation": "no",
       "Author": "Andy South [aut] (ORCID: <https://orcid.org/0000-0003-4051-6135>), Schramm Michael [aut], Philippe Massicotte [aut, cre] (ORCID: <https://orcid.org/0000-0002-5919-4116>)",
       "Maintainer": "Philippe Massicotte <pmassicotte@hotmail.com>"
+    },
+    "rngtools": {
+      "Package": "rngtools",
+      "Version": "1.5.2",
+      "Source": "Repository",
+      "Authors@R": "c(person(\"Renaud\", \"Gaujoux\", email = \"renozao@protonmail.com\", role = c(\"aut\", \"cre\")), person(\"Max\", \"Kuhn\", role = \"ctb\"))",
+      "License": "GPL-3",
+      "Title": "Utility Functions for Working with Random Number Generators",
+      "Description": "Provides a set of functions for working with Random Number Generators (RNGs). In particular, a generic S4 framework is defined for getting/setting the current RNG, or RNG data that are embedded into objects for reproducibility. Notably, convenient default methods greatly facilitate the way current RNG settings can be changed.",
+      "URL": "https://renozao.github.io/rngtools/",
+      "BugReports": "https://github.com/renozao/rngtools/issues",
+      "Encoding": "UTF-8",
+      "Depends": [
+        "R (>= 3.2.0)",
+        "methods"
+      ],
+      "Imports": [
+        "digest",
+        "utils",
+        "stats",
+        "parallel"
+      ],
+      "Suggests": [
+        "covr",
+        "RUnit",
+        "testthat"
+      ],
+      "RoxygenNote": "7.0.2",
+      "NeedsCompilation": "no",
+      "Author": "Renaud Gaujoux [aut, cre], Max Kuhn [ctb]",
+      "Maintainer": "Renaud Gaujoux <renozao@protonmail.com>",
+      "Repository": "CRAN"
     },
     "roll": {
       "Package": "roll",
