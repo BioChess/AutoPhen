@@ -267,5 +267,6 @@ fig <- ggplot(fig_dat, aes(x = 100 * mean, y = method, colour = is_main)) +
   theme(panel.grid.major.y = element_blank(),
         panel.spacing.x = unit(0.45, 'cm'),
         strip.text = element_text(size = rel(0.85)))
-save_fig(fig, res_dir, 'fig_baselines', 17, 10)
+save_fig(fig, res_dir, 'fig_baselines', 17, 10,
+         paper_name = 'Figure4_method_comparison')
 cat('Results in', res_dir, '\n')

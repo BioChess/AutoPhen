@@ -10,6 +10,15 @@ folder but are not uploaded to GitHub, because the files are large.
 | Figure1_panel_colony_distance | analyses/figure1_colony_distance.R | Panel of Figure 1; the rest of the figure is assembled in PowerPoint |
 | Figure2_simulated_examples | analyses/figure2_simulated_examples.R | Needs simulations/02_run_workflow.R |
 | Figure3_examples | analyses/figure3_examples.R | Needs scripts 01 and 03 with dataset <- 'full' |
+| Figure4_method_comparison | analyses/baselines/02_evaluate_baselines.R | Needs analyses/baselines/01_run_baselines.R |
+| FigureS1 | – | Screenshot of the interactive reclassification (02_Supervised_reclassification.R) |
+| FigureS2_simulation_parameters | simulations/04_simulation_figures.R | |
+| FigureS3a-c_simulated_tracks_(short, medium, long) | simulations/04_simulation_figures.R | |
+| FigureS4_simulation_date_errors | simulations/04_simulation_figures.R | |
+| FigureS5a_simulation_ratios, FigureS5b_simulation_ratio_error | simulations/04_simulation_figures.R | |
+| FigureS6_sensitivity_summary | analyses/sensitivity/04_sensitivity_figures.R | |
+| FigureS7_sensitivity_classification | analyses/sensitivity/04_sensitivity_figures.R | |
+| FigureS8_sensitivity_dates | analyses/sensitivity/04_sensitivity_figures.R | |
 
 The figures use real tracks (Figures 1 and 3) that are not in the repository;
 they are created from the results of the full dataset.

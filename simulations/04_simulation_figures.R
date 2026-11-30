@@ -46,7 +46,9 @@ for (d in c('short', 'medium', 'long')) {
   dat <- truth_pos %>% filter(geo_trip %in% ids) %>%
     left_join(metadata %>% select(geo_trip, movement, error), by = 'geo_trip')
   save_fig(plot_sim_tracks(dat, title = distance_labels[[d]]), res_dir,
-           paste0('fig_sim_examples_', d), 17, 15)
+           paste0('fig_sim_examples_', d), 17, 15,
+           paper_name = paste0('FigureS3', c(short = 'a', medium = 'b', long = 'c')[[d]],
+                               '_simulated_tracks_', d))
 }
 
 
@@ -109,7 +111,8 @@ g_par <- ggplot(pars_long, aes(distance, value, fill = distance)) +
              labeller = label_wrap_gen(24)) +
   labs(x = NULL, y = NULL) +
   theme_sim
-save_fig(g_par, res_dir, 'fig_sim_parameters', 17, 20)
+save_fig(g_par, res_dir, 'fig_sim_parameters', 17, 20,
+         paper_name = 'FigureS2_simulation_parameters')
 
 
 # =============================================================================
@@ -146,7 +149,8 @@ g_err <- ggplot(errs, aes(movement, diff, fill = distance)) +
   labs(x = NULL, y = 'Estimated - true date (days)',
        caption = 'Dashed lines: 3 days before and after the true date. Pseudo-logarithmic scale.') +
   theme_sim
-save_fig(g_err, res_dir, 'fig_sim_date_errors', 17, 20)
+save_fig(g_err, res_dir, 'fig_sim_date_errors', 17, 20,
+         paper_name = 'FigureS4_simulation_date_errors')
 
 # --- 3.2. Results as a function of the ratios ---------------------------------------
 res <- per_track %>%
@@ -178,11 +182,13 @@ g_ratio <- (ratio_plot(res, 'ratio_range', NULL, 'date_error',
                        'Migration distance / breeding-season range (log scale)',
                        'class_agreement', 'Positions correctly classified\n(proportion per track)')) +
   plot_layout(guides = 'collect') & theme(legend.position = 'bottom')
-save_fig(g_ratio, res_dir, 'fig_sim_ratios', 17, 15)
+save_fig(g_ratio, res_dir, 'fig_sim_ratios', 17, 15,
+         paper_name = 'FigureS5a_simulation_ratios')
 
 g_ratio_err <- ratio_plot(res %>% filter(!is.na(ratio_error)), 'ratio_error',
                           'Migration distance / mean observation error (log scale)',
                           'date_error', 'Mean absolute date error\n(days per track)',
                           ytrans = pseudo_log_trans(sigma = 1, base = 10),
                           ybreaks = c(0, 1, 3, 10, 30, 100))
-save_fig(g_ratio_err, res_dir, 'fig_sim_ratio_error', 17, 8)
+save_fig(g_ratio_err, res_dir, 'fig_sim_ratio_error', 17, 8,
+         paper_name = 'FigureS5b_simulation_ratio_error')
