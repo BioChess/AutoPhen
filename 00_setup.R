@@ -58,7 +58,9 @@ core_pkgs <- c(
   # Plots
   "ggplot2", "ggpubr", "ggspatial", "cowplot", "patchwork",
   # Simulations
-  "marcher"
+  "marcher",
+  # Analyses of the paper: comparison with other methods, figures
+  "momentuHMM", "scales", "ragg", "png"
 )
 
 # --- 2.2. Optional GLS pre-processing (folder gls_preprocessing/) -------------
@@ -70,6 +72,9 @@ gls_cran_pkgs <- c(
 # Packages only available on GitHub. Each one is pinned to a specific commit
 # so that everybody installs exactly the same code, even if the packages
 # change (or stop being maintained) in the future.
+# Comparison with other methods (analyses/baselines): migrateR is only on GitHub
+analyses_github_pkgs <- c("dbspitz/migrateR/migrateR")
+
 gls_github_pkgs <- c(
   "SLisovski/GeoLight@17afeabdd047",   # GeoLight 2.1.0  (2024-05-29)
   "SLisovski/TwGeos@028f4992c306",     # TwGeos 0.1.2    (2024-01-16)
@@ -110,6 +115,10 @@ if (!use_renv) {
   missing_pkgs <- cran_pkgs[!cran_pkgs %in% rownames(installed.packages())]
   if (length(missing_pkgs) > 0) install.packages(missing_pkgs)
 
+  if (!"migrateR" %in% rownames(installed.packages())) {
+    remotes::install_github(analyses_github_pkgs, upgrade = "never")
+  }
+
   if (install_gls_preprocessing) {
     for (pkg in gls_github_pkgs) {
       remotes::install_github(pkg, upgrade = "never", dependencies = TRUE)
@@ -130,7 +139,7 @@ if (!use_renv) {
 # packages installed in your R library. No project library is created.
 #
 # install.packages("renv")
-# renv::snapshot(packages = c(core_pkgs, gls_cran_pkgs,
+# renv::snapshot(packages = c(core_pkgs, gls_cran_pkgs, "migrateR",
 #                             "GeoLight", "TwGeos", "BAStag", "SGAT"),
 #                lockfile = "renv.lock", prompt = FALSE)
 #
