@@ -11,7 +11,7 @@ folder but are not uploaded to GitHub, because the files are large.
 | Figure2_simulated_examples | analyses/figure2_simulated_examples.R | Needs simulations/02_run_workflow.R |
 | Figure3_examples | analyses/figure3_examples.R | Needs scripts 01 and 03 with dataset <- 'full' |
 | Figure4_method_comparison | analyses/baselines/02_evaluate_baselines.R | Needs analyses/baselines/01_run_baselines.R |
-| FigureS1 | – | Screenshot of the interactive reclassification (02_Supervised_reclassification.R) |
+| FigureS1_shiny_app | – (screenshots assembled with Python/PIL) | Interactive reclassification app (02_Supervised_reclassification.R): A overview, B by segment, C by position, D results |
 | FigureS2_simulation_parameters | simulations/04_simulation_figures.R | |
 | FigureS3a-c_simulated_tracks_(short, medium, long) | simulations/04_simulation_figures.R | |
 | FigureS4_simulation_date_errors | simulations/04_simulation_figures.R | |
