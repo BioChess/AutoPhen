@@ -161,7 +161,8 @@ legend_panel <- ggplot(legend_df, aes(x, y)) +
 panels_c <- suppressMessages(lapply(seq_len(nrow(examples)), function(i)
   make_panel(examples$ID[i], LETTERS[i], common = TRUE)))
 fig_c <- wrap_plots(c(panels_c, list(legend_panel)), design = 'ABC\nDEF\nGHH')
-save_fig(fig_c, out_dir, 'Figure3_examples_common', fig_width, 19)
+save_fig(fig_c, out_dir, 'Figure3_examples_common', fig_width, 19,
+         paper_name = 'Figure3_examples')
 for (i in seq_along(panels_c)) {
   ggsave(file.path(out_dir, paste0('panel_common_', LETTERS[i], '_',
                                    examples$ID[i], '.png')),

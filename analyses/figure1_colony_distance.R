@@ -42,5 +42,6 @@ p <- ggplot(track, aes(date, dist_col, colour = dist_col)) +
         axis.text.x = element_text(size = rel(0.85)))
 
 # Same size as the panel in the first version of the figure
-save_fig(p, out_dir, 'Figure1_colony_distance', width = 12, height = 12.5)
+save_fig(p, out_dir, 'Figure1_colony_distance', width = 12, height = 12.5,
+         paper_name = 'Figure1_panel_colony_distance')
 cat('Figure saved in', out_dir, '\n')

@@ -50,6 +50,7 @@ AutoPhen_GLS/
 ├── output/                             Results
 ├── simulations/                        Simulated tracks with known phenology (validation)
 ├── analyses/                           Code to reproduce the analyses, tables and figures of the paper
+├── figures/                            Final figures of the paper (PNG and PDF)
 ├── docs/                               Description of the classification rules
 └── gls_preprocessing/                  Optional: example of how GLS positions were obtained from raw light data
 ```

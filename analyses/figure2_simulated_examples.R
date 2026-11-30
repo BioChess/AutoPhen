@@ -185,5 +185,6 @@ legend_panel <- ggplot(legend_df, aes(0, y)) +
   theme_void()
 
 fig <- wrap_plots(c(maps, list(legend_panel)), ncol = 2)
-save_fig(fig, out_dir, 'Figure2_simulated_examples', 17, 17)
+save_fig(fig, out_dir, 'Figure2_simulated_examples', 17, 17,
+         paper_name = 'Figure2_simulated_examples')
 cat('\nFigure saved in', out_dir, '\n')

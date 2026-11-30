@@ -39,11 +39,32 @@ theme_paper <- function(base_size = 9) {
           plot.caption.position = 'plot')
 }
 
-# Save a figure as PNG (300 dpi) and PDF. Sizes in cm.
-save_fig <- function(p, dir, name, width = 17, height = 12) {
-  ggsave(file.path(dir, paste0(name, '.png')), p, width = width,
-         height = height, units = 'cm', dpi = 300, bg = 'white')
-  ggsave(file.path(dir, paste0(name, '.pdf')), p, width = width,
-         height = height, units = 'cm')
+# Save a figure as PNG (300 dpi), PDF and, optionally, TIFF (300 dpi, LZW
+# compression). Sizes in cm.
+#   paper_name  name of the figure in the manuscript (e.g. 'Figure2'). If
+#               given, the figure is also saved in the folder 'figures' of the
+#               repository (PNG and PDF are kept in GitHub; TIFF only on the
+#               computer, because the files are large), with the TIFF.
+save_fig <- function(p, dir, name, width = 17, height = 12, paper_name = NULL,
+                     tiff = FALSE) {
+  save_one <- function(path, ext) {
+    if (ext == 'tif') {
+      ggsave(path, p, width = width, height = height, units = 'cm', dpi = 300,
+             device = 'tiff', compression = 'lzw', bg = 'white')
+    } else if (ext == 'png') {
+      ggsave(path, p, width = width, height = height, units = 'cm', dpi = 300,
+             bg = 'white')
+    } else {
+      ggsave(path, p, width = width, height = height, units = 'cm')
+    }
+  }
+  exts <- c('png', 'pdf', if (tiff) 'tif')
+  for (e in exts) save_one(file.path(dir, paste0(name, '.', e)), e)
+  if (!is.null(paper_name)) {
+    dir.create('figures', showWarnings = FALSE)
+    for (e in c('png', 'pdf', 'tif')) {
+      save_one(file.path('figures', paste0(paper_name, '.', e)), e)
+    }
+  }
   invisible(p)
 }

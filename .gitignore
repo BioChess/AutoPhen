@@ -37,3 +37,7 @@ output/sensitivity/
 simulations/data/
 output/simulations/
 output/baselines/
+
+# Figures of the manuscript: PNG and PDF in GitHub, TIFF only on the computer (large files)
+figures/*.tif
+figures/*.tiff
