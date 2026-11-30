@@ -98,9 +98,9 @@ join_track_seg <- function(track, seg) {
 # == 3. Main Shiny app =========================================================
 
 ui <- fluidPage(
-  titlePanel("GLS Supervised Reclassification"),
+  titlePanel("AutoPhen: supervised reclassification"),
   
-  # -- Global sidebar (individual and step selection) --
+  # -- Global sidebar (data, individual and saving) --
   sidebarLayout(
     sidebarPanel(
       width = 3,
@@ -116,13 +116,6 @@ ui <- fluidPage(
       h4("👤 Individual"),
       uiOutput("id_selector"),
       actionButton("load_ind", "Load individual", class = "btn-info"),
-      hr(),
-      
-      h4("🔄 Step"),
-      radioButtons("step", "Reclassification mode:",
-                   choices = c("By segment"  = "seg",
-                               "By position" = "point"),
-                   selected = "seg"),
       hr(),
       
       h4("💾 Save"),
@@ -389,7 +382,7 @@ server <- function(input, output, session) {
     rv$track_seg %>%
       dplyr::select(Seg, Ph.stage = Breed2, Start, End, Eq, Agreement, Check, Check_reason) %>%
       distinct() %>% drop_na(Ph.stage) %>%
-      datatable(options = list(pageLength = 10, scrollX = TRUE))
+      datatable(rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))
   })
   
   # ---- 3.5 Point map ---------------------------------------------------------
@@ -471,7 +464,7 @@ server <- function(input, output, session) {
     req(rv$track_pt)
     d <- rv$track_pt
     show <- if (length(rv$sel_pts) > 0) d[rv$sel_pts, ] else d
-    datatable(show, options = list(pageLength = 10, scrollX = TRUE))
+    datatable(show, rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))
   })
   
   # ---- 3.6 Save current individual -------------------------------------------
@@ -519,14 +512,14 @@ server <- function(input, output, session) {
     req(length(rv$track_list) > 0)
     data.frame(ID = names(rv$track_list),
                n_points = sapply(rv$track_list, nrow)) %>%
-      datatable(options = list(pageLength = 20))
+      datatable(rownames = FALSE, options = list(pageLength = 20))
   })
   
   output$tracks_preview <- renderDT({
     req(length(rv$track_list) > 0)
     dplyr::bind_rows(rv$track_list, .id = "ID") %>%
       head(200) %>%
-      datatable(options = list(pageLength = 10, scrollX = TRUE))
+      datatable(rownames = FALSE, options = list(pageLength = 10, scrollX = TRUE))
   })
   
   # ---- Status ----------------------------------------------------------------
