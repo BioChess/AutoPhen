@@ -1,6 +1,6 @@
-# Classification rules of AutoPhen_GLS
+# Classification rules of AutoPhen
 
-This document describes, step by step, how AutoPhen_GLS classifies a track into
+This document describes, step by step, how AutoPhen classifies a track into
 breeding (B), migration (mig) and wintering (W) stages, and how the
 phenological dates are obtained. It describes the code in `functions/` and
 the values in `parameters.R`. Parameter names are written as `adv$name`

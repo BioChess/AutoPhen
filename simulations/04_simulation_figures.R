@@ -46,7 +46,7 @@ for (d in c('short', 'medium', 'long')) {
   dat <- truth_pos %>% filter(geo_trip %in% ids) %>%
     left_join(metadata %>% select(geo_trip, movement, error), by = 'geo_trip')
   save_fig(plot_sim_tracks(dat, title = distance_labels[[d]]), res_dir,
-           paste0('fig_sim_examples_', d), 17, 15,
+           paste0('fig_sim_examples_', d), 17, 19,
            paper_name = paste0('FigureS3', c(short = 'a', medium = 'b', long = 'c')[[d]],
                                '_simulated_tracks_', d))
 }
@@ -83,17 +83,17 @@ pars <- truth_dates %>%
 write_csv(pars, file.path(res_dir, 'sim_track_parameters.csv'))
 
 par_labels <- c(
-  dist_km = 'Distance to wintering area (km)',
-  speed_out = 'Outward migration speed (km/day)',
-  range_radius_km = 'Radius of stationary areas (km, 95%)',
-  breeding_range_km = 'Breeding-season range (km, 95%)',
-  tau_z_days = 'Position autocorrelation, tau.z (days)',
-  tau_v_hours = 'Velocity autocorrelation, tau.v (hours)',
-  out_days = 'Outward migration (days)',
-  return_days = 'Return migration (days)',
-  winter_days = 'Wintering period (days)',
-  ratio_range = 'Distance / breeding-season range',
-  ratio_error = 'Distance / observation error (GLS)')
+  dist_km = 'Distance to the\nwintering area (km)',
+  speed_out = 'Outward migration\nspeed (km/day)',
+  range_radius_km = 'Radius of stationary\nareas (km, 95%)',
+  breeding_range_km = 'Breeding-season\nrange (km, 95%)',
+  tau_z_days = 'Position autocorrelation\ntau.z (days)',
+  tau_v_hours = 'Velocity autocorrelation\ntau.v (hours)',
+  out_days = 'Outward migration\n(days)',
+  return_days = 'Return migration\n(days)',
+  winter_days = 'Wintering period\n(days)',
+  ratio_range = 'Distance /\nbreeding-season range',
+  ratio_error = 'Distance /\nobservation error (GLS)')
 
 pars_long <- pars %>%
   select(sim_id, distance, movement, all_of(names(par_labels))) %>%
@@ -107,8 +107,7 @@ g_par <- ggplot(pars_long, aes(distance, value, fill = distance)) +
   geom_jitter(width = 0.15, size = 0.3, alpha = 0.35) +
   scale_fill_manual(values = distance_fills, name = 'Migration distance') +
   scale_x_discrete(labels = c('Short', 'Medium', 'Long')) +
-  facet_wrap(~ parameter, scales = 'free_y', ncol = 3,
-             labeller = label_wrap_gen(24)) +
+  facet_wrap(~ parameter, scales = 'free_y', ncol = 3) +
   labs(x = NULL, y = NULL) +
   theme_sim
 save_fig(g_par, res_dir, 'fig_sim_parameters', 17, 20,

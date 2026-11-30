@@ -2,7 +2,7 @@
 # 00. SETUP: INSTALL ALL REQUIRED PACKAGES
 # =============================================================================
 # Author: Diego Vicente-Sastre
-# Description: Installs every package needed to run the AutoPhen_GLS workflow.
+# Description: Installs every package needed to run the AutoPhen workflow.
 #              Run this script ONCE, before the other scripts.
 #
 #              Two options:

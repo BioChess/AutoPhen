@@ -1,8 +1,8 @@
-# AutoPhen_GLS
+# AutoPhen
 
 **A semi-automated R workflow to extract migration phenology dates from animal tracking data, developed for light-level geolocator (GLS) data.**
 
-AutoPhen_GLS takes the positions of a migratory track (one annual cycle) and returns four key phenological dates:
+AutoPhen takes the positions of a migratory track (one annual cycle) and returns four key phenological dates:
 
 | Date | Code | Definition |
 |---|---|---|
@@ -39,7 +39,7 @@ This repository is currently being updated. The version used for the submitted m
 ## Repository structure
 
 ```
-AutoPhen_GLS/
+AutoPhen/
 ├── 00_setup.R                          Install packages
 ├── parameters.R                        All parameters of the workflow
 ├── 01_Segmentation_classification      Step 1: segmentation, clustering and classification (.R and .qmd)
@@ -86,7 +86,7 @@ Functions:
 ### Requirements
 
 - **R ≥ 4.6** (tested with R 4.6.1).
-- **RStudio** is recommended (open `AutoPhen_GLS.Rproj` so that all paths are relative to the project folder).
+- **RStudio** is recommended (open `AutoPhen.Rproj` so that all paths are relative to the project folder).
 - On Windows, **Rtools** (matching your R version) is needed to install packages from GitHub.
 
 ### Steps
@@ -94,14 +94,14 @@ Functions:
 1. Download or clone the repository:
 
    ```bash
-   git clone https://github.com/BioChess/AutoPhen_GLS.git
+   git clone https://github.com/BioChess/AutoPhen.git
    ```
 
-2. Open `AutoPhen_GLS.Rproj` in RStudio.
+2. Open `AutoPhen.Rproj` in RStudio.
 
 3. Run `00_setup.R`. This restores the exact package versions recorded in `renv.lock`.
 
-If you find a problem with a new R version, please open an [issue](https://github.com/BioChess/AutoPhen_GLS/issues).
+If you find a problem with a new R version, please open an [issue](https://github.com/BioChess/AutoPhen/issues).
 
 ---
 
@@ -155,4 +155,4 @@ Code is released under the GNU General Public License v3.0 (see `LICENSE`). Exam
 
 ## Contact
 
-Questions, bugs and suggestions: please open an [issue](https://github.com/BioChess/AutoPhen_GLS/issues).
+Questions, bugs and suggestions: please open an [issue](https://github.com/BioChess/AutoPhen/issues).

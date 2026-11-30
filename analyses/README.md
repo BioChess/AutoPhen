@@ -7,4 +7,4 @@ Code to reproduce the analyses, tables and figures of the paper. It will include
 - Sensitivity analyses of the main parameters (`sensitivity/`, see its README).
 - Comparison with other methods.
 
-All scripts are run from the project root (open `AutoPhen_GLS.Rproj`).
+All scripts are run from the project root (open `AutoPhen.Rproj`).

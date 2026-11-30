@@ -2,7 +2,7 @@
 # BASELINE METHODS 02: COMPARISON WITH THE WORKFLOW
 # =============================================================================
 # Author: Diego Vicente-Sastre
-# Description: Compares the three baselines and the workflow (AutoPhen_GLS,
+# Description: Compares the three baselines and the workflow (AutoPhen,
 #              fully automated output) with the truth of the simulations and
 #              with the supervised reference of the real tracks, with the same
 #              measures:
@@ -41,8 +41,8 @@ res_dir <- file.path('output', 'baselines', '_results')
 dir.create(res_dir, recursive = TRUE, showWarnings = FALSE)
 methods <- c('segclust_simple_50', 'segclust_simple_100', 'segclust_simple_200',
              'migrateR', 'hmm')
-method_labels <- c(autophen = 'AutoPhen_GLS (this workflow)',
-                   autophen_transition = 'AutoPhen_GLS classes, dates from class changes',
+method_labels <- c(autophen = 'AutoPhen (this workflow)',
+                   autophen_transition = 'AutoPhen classes, dates from class changes',
                    segclust_simple_50  = 'segclust2d + simple rule (50 km/day)',
                    segclust_simple_100 = 'segclust2d + simple rule (100 km/day)',
                    segclust_simple_200 = 'segclust2d + simple rule (200 km/day)',
@@ -237,7 +237,7 @@ error_labels <- c(none = 'atop(bold("Simulated,"), bold("no error"))',
 measure_labels <- c(within3 = 'bold("Dates within 3 days")',
                     class_agreement = 'bold("Correct classification")')
 # Short names of the methods for the figure
-method_short <- c(autophen = 'AutoPhen_GLS (this workflow)',
+method_short <- c(autophen = 'AutoPhen (this workflow)',
                   segclust_simple_50  = 'segclust2d + rule (50 km/day)',
                   segclust_simple_100 = 'segclust2d + rule (100 km/day)',
                   segclust_simple_200 = 'segclust2d + rule (200 km/day)',

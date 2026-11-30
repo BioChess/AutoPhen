@@ -20,7 +20,7 @@
 #         data/reference/CAL_tracks_supervised.csv (IDs of the tracks)
 # Output: output/sensitivity/<variant>/
 #
-# Run from the project root (open AutoPhen_GLS.Rproj).
+# Run from the project root (open AutoPhen.Rproj).
 # =============================================================================
 
 pacman::p_load('tidyverse', 'furrr')

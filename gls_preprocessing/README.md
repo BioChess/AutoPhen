@@ -2,7 +2,7 @@
 
 These scripts show how the example positions in `input/GLS_positions_example.csv` were obtained from raw light data recorded by light-level geolocators (GLS). They are provided as an example only: **the main workflow starts from positions**, which can be obtained with any GLS software or tracking device.
 
-Run the scripts in order, from the project root (open `AutoPhen_GLS.Rproj`):
+Run the scripts in order, from the project root (open `AutoPhen.Rproj`):
 
 | Step | Script | What it does | Main output |
 |---|---|---|---|

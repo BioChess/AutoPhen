@@ -22,7 +22,7 @@ The data and the results are not in the repository (`data/` and
 
 ## How to use
 
-All scripts are run from the project root (open `AutoPhen_GLS.Rproj`).
+All scripts are run from the project root (open `AutoPhen.Rproj`).
 
 1. Put the reference files in `data/reference/`:
    - `CAL_tracks_supervised.csv`: class of each position after the review (`ID`, `date`, `Breed2`)

@@ -391,8 +391,13 @@ plot_sim_tracks <- function(dat, title = NULL) {
     # axes in thousands of km, so the labels do not overlap
     ggplot2::scale_x_continuous(labels = function(x) x / 1000) +
     ggplot2::scale_y_continuous(labels = function(x) x / 1000) +
+    # Short strip labels (the panels can be narrow)
     ggplot2::facet_grid(error ~ movement,
-                        labeller = ggplot2::label_wrap_gen(16)) +
+                        labeller = ggplot2::labeller(
+                          movement = setNames(c('Base', 'Foraging\ntrips', 'Stopover\n(5-15 days)',
+                                                'Two\nwintering\nareas'), movement_labels),
+                          error = setNames(c('No error', 'GLS error', 'GLS error,\nequinox\nmigration'),
+                                           error_labels))) +
     ggplot2::labs(title = title, x = 'x (1000 km)', y = 'y (1000 km)',
                   caption = paste('Line: true track. Points: observed positions,',
                                   'coloured by true class. Diamond: breeding site.')) +

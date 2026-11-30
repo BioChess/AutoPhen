@@ -1,5 +1,5 @@
 # =============================================================================
-# PARAMETERS OF THE AutoPhen_GLS WORKFLOW
+# PARAMETERS OF THE AutoPhen WORKFLOW
 # =============================================================================
 # Author: Diego Vicente-Sastre
 # Description: All settings used by scripts 01-03 are defined here.
