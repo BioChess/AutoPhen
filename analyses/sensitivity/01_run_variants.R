@@ -16,7 +16,7 @@
 #              done are skipped (unless overwrite <- TRUE).
 #
 # Input:  data/All_metadata.csv, data/All_positions.csv (and the files of the
-#         colony-day variants, see 01_prepare_cdays_positions.R)
+#         colony-day variants in data/sensitivity/, part of the data deposit)
 #         data/reference/CAL_tracks_supervised.csv (IDs of the tracks)
 # Output: output/sensitivity/<variant>/
 #

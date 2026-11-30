@@ -10,7 +10,7 @@
 #       the main analysis (variant - default) and bootstrap 95% CI, for the
 #       agreement of the classification and for the dates within 3 days.
 #
-# Input:  output/sensitivity/_results/ (from 03_evaluate_variants.R)
+# Input:  output/sensitivity/_results/ (from 02_evaluate_variants.R)
 # Output: output/sensitivity/_results/fig_sens_*.png and .pdf
 # =============================================================================
 

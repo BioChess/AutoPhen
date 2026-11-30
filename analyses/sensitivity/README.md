@@ -15,10 +15,9 @@ The data and the results are not in the repository (`data/` and
 |---|---|
 | `sensitivity_variants.R` | List of variants: parameter, value, value in the main analysis, and step that changes |
 | `sensitivity_functions.R` | Functions to run a variant and to compare it with the reference |
-| `01_prepare_cdays_positions.R` | Positions with other treatments of the colony days (only for the `cdays_` variants) |
-| `02_run_variants.R` | Runs the variants chosen in `to_run` (one after the other) |
-| `03_evaluate_variants.R` | Tables: results per track, per variant and per date |
-| `04_sensitivity_figures.R` | Figures: one panel per parameter, and a summary of all tests |
+| `01_run_variants.R` | Runs the variants chosen in `to_run` (one after the other) |
+| `02_evaluate_variants.R` | Tables: results per track, per variant and per date |
+| `03_sensitivity_figures.R` | Figures: one panel per parameter, and a summary of all tests |
 
 ## How to use
 
@@ -28,11 +27,13 @@ All scripts are run from the project root (open `AutoPhen.Rproj`).
    - `CAL_tracks_supervised.csv`: class of each position after the review (`ID`, `date`, `Breed2`)
    - `CAL_phen_supervised.csv`: dates after the review (`ID`, `B1_dep`, `W1_arr`, `W1_dep`, ..., `B2_arr`)
    - `Phen_other_analysts.csv` (optional): dates estimated visually by other analysts, before and without this workflow (`geo_trip`, `Analyst`, `B1_dep`, `W1_arr`, ...)
-2. Only for the colony-day variants: run `01_prepare_cdays_positions.R`.
-3. In `02_run_variants.R`, run `to_run <- 'default'` first. Then run the other
+2. Only for the colony-day variants: put the positions with the other
+   treatments of the colony days in `data/sensitivity/`
+   (`All_positions_cdays_<treatment>.csv`, part of the data deposit).
+3. In `01_run_variants.R`, run `to_run <- 'default'` first. Then run the other
    variants, one or several at a time (e.g. `to_run <- c('kmax_25', 'kmax_35')`).
    Variants that are already done are skipped.
-4. Run `03_evaluate_variants.R` and `04_sensitivity_figures.R`. They use all
+4. Run `02_evaluate_variants.R` and `03_sensitivity_figures.R`. They use all
    the variants that are done, so they can be run at any moment.
 
 ## Notes

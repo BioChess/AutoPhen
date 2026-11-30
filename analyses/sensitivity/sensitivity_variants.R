@@ -35,8 +35,9 @@ variant <- function(group, parameter, value, default, step, changes = list()) {
        default = as.character(default), step = step, changes = changes)
 }
 
-# Positions with other treatments of the colony days (created with
-# analyses/sensitivity/01_prepare_cdays_positions.R)
+# Positions with other treatments of the colony days (prepared from the raw
+# positions with the same cleaning as data/All_positions.csv; part of the data
+# deposit)
 cdays_file <- function(name) {
   file.path('data', 'sensitivity', paste0('All_positions_cdays_', name, '.csv'))
 }
@@ -136,7 +137,7 @@ variants <- list(
 
 )
 
-# Treatments of the colony days used above (for 01_prepare_cdays_positions.R)
+# Treatments of the colony days used above (how the files were prepared)
 cdays_variants <- list(
   keep      = list(mode = 'keep',   radius = 100),
   remove    = list(mode = 'remove', radius = 100),

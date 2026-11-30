@@ -5,7 +5,7 @@
 # Description: Functions to run the workflow (steps 01 and 03) with the
 #              parameters of one variant, and to compare the results with the
 #              reference (supervised) classification and dates.
-#              Used by 02_run_variants.R and 03_evaluate_variants.R.
+#              Used by 01_run_variants.R and 02_evaluate_variants.R.
 # =============================================================================
 
 
@@ -150,7 +150,7 @@ run_variant <- function(name, variants, ids, metadata, n_workers = 1,
   if (v$step == '01') {
     if (!file.exists(p$positions_file)) {
       stop('File not found: ', p$positions_file,
-           '\nRun analyses/sensitivity/01_prepare_cdays_positions.R first')
+           '\nThe positions of the colony-day variants are in data/sensitivity/ (data deposit)')
     }
     positions <- readr::read_csv(p$positions_file, show_col_types = FALSE,
                                  col_types = readr::cols(geo_trip = 'c')) %>%

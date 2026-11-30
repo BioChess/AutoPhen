@@ -446,7 +446,7 @@ wintering_summary <- function(dates, track) {
 ################################################################################
 # phenology_track(): full step 3 for ONE track
 ################################################################################
-# Runs, for one track, the same steps shown in 03_Phenology_dates.qmd: checks
+# Runs step 3 for one track: checks
 # the sequence of stages, delimits breeding and wintering areas (KDE) and
 # extracts arrival and departure dates.
 #

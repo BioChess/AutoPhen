@@ -6,8 +6,8 @@
 #              file: segmentation and clustering of the track (segclust2d),
 #              classification of segments into Breeding / Migration /
 #              Wintering, and classification of each position.
-#              The same steps are explained one by one, for one track, in
-#              01_Segmentation_classification.qmd.
+#              The steps for one track are in classify_track()
+#              (functions/segmentation_classification_functions.R).
 #
 # Input:  positions (one row per position: geo_trip, Date_Time, lon, lat)
 #         metadata  (one row per track: geo_trip, Ring, Sp, Colony,
@@ -41,8 +41,8 @@ source('parameters.R')
 #   'GLS'  example data: Cory's shearwater GLS tracks (input/)
 #   'GPS'  example data: Audouin's gull GPS track (input/). Results are
 #          saved in output/GPS_example/
-#   'full' full dataset of the paper (data/, not shared; created with
-#          analyses/prepare_full_dataset.R). Results are saved in output/full/
+#   'full' full dataset of the paper (data/, not in the repository; see the
+#          Data availability). Results are saved in output/full/
 dataset <- 'GLS'
 if (dataset == 'full') {
   positions_file <- 'data/All_positions.csv'

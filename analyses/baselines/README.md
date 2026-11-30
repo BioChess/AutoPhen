@@ -20,7 +20,7 @@ The segclust2d results are read from the cache of the workflow runs.
 ## Steps
 
 1. Run the workflow on the simulations (`simulations/02_run_workflow.R`) and
-   the default variant of the sensitivity tests (`analyses/sensitivity/02_run_variants.R`).
+   the default variant of the sensitivity tests (`analyses/sensitivity/01_run_variants.R`).
    Their results and segclust2d caches are used here.
 2. `01_run_baselines.R`: runs the three methods (settings at the top).
 3. `02_evaluate_baselines.R`: compares all methods with the truth / reference

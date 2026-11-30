@@ -6,8 +6,8 @@
 #              step 1 (or corrected in step 2): delimits breeding and
 #              wintering areas with kernel density estimation (KDE) and
 #              extracts arrival and departure dates.
-#              The same steps are explained one by one, for one track, in
-#              03_Phenology_dates.qmd.
+#              The steps for one track are in phenology_track()
+#              (functions/phenology_dates_functions.R).
 #
 #              Definitions:
 #                arrival   = first position inside the KDE
@@ -39,8 +39,8 @@ source('parameters.R')
 #   'GLS'  example data: Cory's shearwater GLS tracks (input/)
 #   'GPS'  example data: Audouin's gull GPS track (input/). Results are
 #          saved in output/GPS_example/
-#   'full' full dataset of the paper (data/, not shared; created with
-#          analyses/prepare_full_dataset.R). Results are saved in output/full/
+#   'full' full dataset of the paper (data/, not in the repository; see the
+#          Data availability). Results are saved in output/full/
 dataset <- 'GLS'
 if (dataset == 'full') {
   metadata_file  <- 'data/All_metadata.csv'

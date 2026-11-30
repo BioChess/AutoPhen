@@ -34,7 +34,7 @@ data_type <- "GLS"
 # Number of positions per day in the input data (GLS: 2, one per twilight).
 # Used to convert durations in days into numbers of positions.
 # For GPS data, we recommend resampling to 2 positions per day
-# (see analyses/prepare_GPS_example.R).
+# (as in the GPS example in input/).
 positions_per_day <- 2
 
 # --- 1.3. Equinox window (only for GLS data) [P05] -----------------------------

@@ -842,7 +842,7 @@ plot_segmentation <- function(segclust = NULL, map = NULL,
 ################################################################################
 # classify_track(): full step 1 for ONE track
 ################################################################################
-# Runs, for one track, the same steps shown in 01_Segmentation_classification.qmd:
+# Runs step 1 for one track:
 # projection, cleaning, segmentation/clustering, classification of segments,
 # equinox flags, corrections and classification of each position.
 #
