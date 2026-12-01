@@ -283,7 +283,7 @@ str(calib.all_SGAT)
 
 # Convert parameter columns to numeric (already numeric from loop, just enforce type)
 calib.all_SGAT <- calib.all_SGAT %>%
-  mutate(across(c(3, 5:8, 10:13, 15:18), as.numeric))
+  mutate(across(c(Year, matches("_(PD1|PD2|PR3)$") & !starts_with("Loc")), as.numeric))
 
 # =============================================================================
 # 6. CHECK AND REMOVE OUTLIERS ----
@@ -314,41 +314,30 @@ calib.all <- bind_rows(calib_list) %>% arrange(geoID)
 # =============================================================================
 
 calib.all_SGAT2 <- calib.all %>%
-  group_by(Year, Colony, Producer) %>%
   mutate(
-    mean_zenith = ifelse(
-      is.na(zenith_PD1) | is.na(zenith_PD2) | is.na(zenith_PR3),
-      mean(c(zenith_PD1, zenith_PD2, zenith_PR3), na.rm = TRUE),
-      zenith_PD1
-    ),
-    mean_zenith0 = ifelse(
-      is.na(zenith0_PD1) | is.na(zenith0_PD2) | is.na(zenith0_PR3),
-      mean(c(zenith0_PD1, zenith0_PD2, zenith0_PR3), na.rm = TRUE),
-      zenith0_PD1
-    ),
-    mean_alpha.mean = ifelse(
-      is.na(alpha.mean_PD1) | is.na(alpha.mean_PD2) | is.na(alpha.mean_PR3),
-      mean(c(alpha.mean_PD1, alpha.mean_PD2, alpha.mean_PR3), na.rm = TRUE),
-      alpha.mean_PD1
-    ),
-    mean_alpha.sd = ifelse(
-      is.na(alpha.sd_PD1) | is.na(alpha.sd_PD2) | is.na(alpha.sd_PR3),
-      mean(c(alpha.sd_PD1, alpha.sd_PD2, alpha.sd_PR3), na.rm = TRUE),
-      alpha.sd_PD1
-    )
+    # One value per GLS: when the three calibration periods are available,
+    # the first deployment period (PD1, most reliable) is used; otherwise,
+    # the mean of the available periods of that GLS
+    mean_zenith     = calib_value(zenith_PD1, zenith_PD2, zenith_PR3),
+    mean_zenith0    = calib_value(zenith0_PD1, zenith0_PD2, zenith0_PR3),
+    mean_alpha.mean = calib_value(alpha.mean_PD1, alpha.mean_PD2,
+                                  alpha.mean_PR3),
+    mean_alpha.sd   = calib_value(alpha.sd_PD1, alpha.sd_PD2, alpha.sd_PR3)
   ) %>%
   filter(!duplicated(geoID))
 
 # Diagnostic plots
 par(mfrow = c(3, 2))
-boxplot(calib.all_SGAT2[, 23:24], main = "Zenith angles")
-boxplot(calib.all_SGAT2[, 25:26], main = "Alpha parameters")
+boxplot(calib.all_SGAT2[, c("mean_zenith", "mean_zenith0")], main = "Zenith angles")
+boxplot(calib.all_SGAT2[, c("mean_alpha.mean", "mean_alpha.sd")], main = "Alpha parameters")
 hist(calib.all_SGAT2$mean_zenith,      main = "Mean zenith",      xlab = "")
 hist(calib.all_SGAT2$mean_zenith0,     main = "Mean zenith0",     xlab = "")
 hist(calib.all_SGAT2$mean_alpha.mean,  main = "Mean alpha.mean",  xlab = "")
 hist(calib.all_SGAT2$mean_alpha.sd,    main = "Mean alpha.sd",    xlab = "")
 
-write_csv(calib.all_SGAT2, file = 'gls_preprocessing/output/Supervised_calibrations_SGAT.csv')
+# The ID column is saved as 'geo_alfanum', the same name as in the input files
+write_csv(calib.all_SGAT2 %>% rename(geo_alfanum = geoID),
+          file = 'gls_preprocessing/output/Supervised_calibrations_SGAT.csv')
 cat('Calibration parameters saved to output/Supervised_calibrations_SGAT.csv\n')
 
 

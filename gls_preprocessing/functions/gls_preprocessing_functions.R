@@ -149,6 +149,22 @@ calib_out <- function(data, vars) {
 
 ################################################################################
 
+# Function to get one calibration value per GLS from the values of the three
+# calibration periods (PD1, PD2, PR3). When the three are available, PD1 is
+# used; otherwise, the mean of the available periods. NA if none is available.
+#
+# @pd1, @pd2, @pr3 : numeric vectors (one element per GLS)
+
+calib_value <- function(pd1, pd2, pr3) {
+  m <- cbind(pd1, pd2, pr3)
+  avg <- rowMeans(m, na.rm = TRUE)
+  avg[is.nan(avg)] <- NA_real_
+  ifelse(rowSums(is.na(m)) == 0, pd1, avg)
+}
+
+
+################################################################################
+
 # Function to select the zenith angle (and optionally alpha parameters) for a
 # given GLS from the individual calibration results or, if unavailable, from
 # the colony/year/producer summary.
@@ -164,18 +180,33 @@ calib_out <- function(data, vars) {
 select_sunAngle <- function(producer, geoID, colony, year,
                             calib.sum, calibs, param = TRUE) {
 
-  # FIX: geoID is now an explicit argument, not a global variable
-  calib <- calibs %>% filter(geo_alfanum == geoID)
+  # The ID column is 'geo_alfanum' (older outputs of step 1 used 'geoID').
+  # IDs are compared as text, because read_csv can read them as numbers in
+  # one file and as text in another
+  id_col <- intersect(c('geo_alfanum', 'geoID'), names(calibs))[1]
+  if (is.na(id_col)) {
+    stop("The calibration file needs a column 'geo_alfanum' with the GLS ID. ",
+         "Run step 1 again (01_Supervised_GLS_calibrations).")
+  }
+  id_value <- as.character(geoID)
+  calib <- calibs[as.character(calibs[[id_col]]) == id_value &
+                    !is.na(calibs[[id_col]]), ]
+  # GLS with an individual calibration but without valid parameters
+  # use the colony summary
+  calib <- calib[!is.na(calib$mean_zenith), ]
 
   if (nrow(calib) == 0) {
     cat('The logger has no individual calibration — using colony summary\n')
-    calib <- calib.sum %>%
-      filter(Producer == producer, Colony == colony, Year == year)
+    calib <- calib.sum[calib.sum$Producer == producer &
+                         calib.sum$Colony == colony &
+                         as.character(calib.sum$Year) == as.character(year), ]
+    calib <- calib[!is.na(calib$mean_zenith), ]
   } else {
     cat('The logger has individual calibration\n')
   }
 
   if (nrow(calib) > 0) {
+    calib      <- calib[1, ]   # one row only
     sun_angle  <- 90 - calib$mean_zenith
     calib.param <- list(
       zenith_mean  = calib$mean_zenith,

@@ -63,7 +63,7 @@ for (i in seq_len(nrow(mdata))) {
   lightfile_c <- paste0(gls.dir, lightfile)
 
   if (!file.exists(lightfile_c) || is.na(lightfile_c)) {
-    mdata[i, c(21:23)] <- list(NA, 'No data', 'No')
+    mdata[i, c("File.trn", "No_data", "Do_again")] <- list(NA, 'No data', 'No')
     message('Skipping geo (', i, '): light file not found')
     next
   }
@@ -92,6 +92,12 @@ for (i in seq_len(nrow(mdata))) {
     param     = FALSE
   )
 
+  if (is.na(sun_angle)) {
+    mdata[i, c("File.trn", "No_data", "Do_again")] <- list(NA, 'No calibration', NA)
+    message('Skipping geo (', i, ') ', geo_trip, ': no zenith angle available')
+    next
+  }
+
   # --- 3.2. Read light data --------------------------------------------------
 
   lu <- read_lightGLS(
@@ -103,7 +109,7 @@ for (i in seq_len(nrow(mdata))) {
   )
 
   if (is.null(lu) || nrow(lu) == 0) {
-    mdata[i, c(21:23)] <- list(NA, 'No data', NA)
+    mdata[i, c("File.trn", "No_data", "Do_again")] <- list(NA, 'No data', NA)
     message('Skipping geo (', i, '): no light data')
     next
   }
@@ -117,7 +123,7 @@ for (i in seq_len(nrow(mdata))) {
 
   # Skip GLS with less than one full year of data
   if (start_year == end_year) {
-    mdata[i, c(21:23)] <- list(NA, 'Data', 'Remove')
+    mdata[i, c("File.trn", "No_data", "Do_again")] <- list(NA, 'Data', 'Remove')
     message('Skipping geo (', i, ') ', geo_trip, ': less than one year of data')
     next
   }
@@ -143,7 +149,7 @@ for (i in seq_len(nrow(mdata))) {
   twl_gl <- TwGeos::export2GeoLight(twl)
   
   if (inherits(twl, 'try-error')) {
-    mdata[i, c(21:23)] <- list(NA, 'Data. Problem with twilight calculation', NA)
+    mdata[i, c("File.trn", "No_data", "Do_again")] <- list(NA, 'Data. Problem with twilight calculation', NA)
     message('Skipping geo (', i, ') ', geo_trip, ': twilight calculation failed')
     next
   }
@@ -254,7 +260,7 @@ for (i in seq_len(nrow(mdata))) {
   cat('  Trn from geo (', i, ')', geo_trip, 'saved\n')
 
   # Update metadata with output file name
-  mdata[i, c(23:25)] <- list(file.trn, 'Data', 'No')
+  mdata[i, c("File.trn", "No_data", "Do_again")] <- list(file.trn, 'Data', 'No')
 }
 
 
