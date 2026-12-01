@@ -10,7 +10,7 @@ folder but are not uploaded to GitHub, because the files are large.
 | Figure1_panel_colony_distance | analyses/figure1_colony_distance.R | Panel of Figure 1; the rest of the figure is assembled in PowerPoint |
 | Figure2_simulated_examples | analyses/figure2_simulated_examples.R | Needs simulations/02_run_workflow.R |
 | Figure3_examples | analyses/figure3_examples.R | Needs scripts 01 and 03 with dataset <- 'full' |
-| Figure4_method_comparison | analyses/baselines/02_evaluate_baselines.R | Needs analyses/baselines/01_run_baselines.R |
+| Figure4_method_comparison | analyses/figure4_method_comparison.R | Needs analyses/baselines/01_run_baselines.R and 02_evaluate_baselines.R |
 | FigureS1_shiny_app | – (screenshots assembled with Python/PIL) | Interactive reclassification app (02_Supervised_reclassification.R): A overview, B by segment, C by position, D results |
 | FigureS2_simulation_parameters | simulations/04_simulation_figures.R | |
 | FigureS3a-c_simulated_tracks_(short, medium, long) | simulations/04_simulation_figures.R | |
