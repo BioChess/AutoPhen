@@ -16,5 +16,6 @@ of the paper); the simulated tracks are created by `simulations/01_simulate_trac
 | `figure2_simulated_examples.R` | Figure 2: examples of simulated tracks | `figures/` |
 | `figure3_examples.R` | Figure 3: one example track of each species | `figures/` |
 | `figure4_method_comparison.R` | Figure 4: comparison with simpler methods (from `baselines/02_evaluate_baselines.R`) | `figures/` |
+| `main_tables.R` | Tables 2-4 of the main text (simulations with GLS-like error and real tracks) | `output/tables/` |
 
 The final figures of the paper are saved in `figures/` (see its README).
