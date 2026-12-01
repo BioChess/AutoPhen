@@ -26,11 +26,11 @@ per_track <- read_csv(file.path(res_dir, 'baselines_per_track.csv'),
 # Names of the methods in the figure (the AutoPhen classes with dates from the
 # class changes are only in the tables of the supplementary information)
 method_short <- c(autophen            = 'AutoPhen',
-                  segclust_simple_50  = 'segclust2d + rule (50 km/day)',
-                  segclust_simple_100 = 'segclust2d + rule (100 km/day)',
-                  segclust_simple_200 = 'segclust2d + rule (200 km/day)',
-                  migrateR            = 'migrateR (NSD models)',
-                  hmm                 = 'Hidden Markov model (3 states)')
+                  segclust_simple_50  = 'segclust2d + 50 km/day',
+                  segclust_simple_100 = 'segclust2d + 100 km/day',
+                  segclust_simple_200 = 'segclust2d + 200 km/day',
+                  migrateR            = 'migrateR',
+                  hmm                 = 'HMM (3 states)')
 
 # Panel labels (plotmath, to write Calonectris in italics)
 error_labels <- c(none   = 'atop(bold("Simulated,"), bold("no error"))',
