@@ -39,7 +39,7 @@ examples <- tribble(
   'BR711001001', "Scopoli's shearwater",
   'J571001001',  'Cape Verde shearwater',
   'S932001001',  'Manx shearwater',
-  'BW118001001', 'Yelkouan shearwater',
+  'BW118001001', 'Balearic shearwater',
   'CH389001',    'Band-rumped storm petrel',
   'BT730001',    'Cape Verde storm petrel')
 
