@@ -68,7 +68,7 @@ for (i in seq_len(nrow(mdata))) {
     next
   }
 
-  geoID    <- info$geo_alfanum
+  geo_id    <- info$ID
   geo_trip <- info$geo_trip
   Producer <- info$Producer
   col.name <- info$Colony
@@ -84,7 +84,7 @@ for (i in seq_len(nrow(mdata))) {
   # Select zenith angle from calibration (or colony/year summary if uncalibrated)
   sun_angle <- select_sunAngle(
     producer  = Producer,
-    geoID     = geoID,
+    ID     = geo_id,
     colony    = col.name,
     year      = year_rec,
     calib.sum = calib.sum,
@@ -102,7 +102,7 @@ for (i in seq_len(nrow(mdata))) {
 
   lu <- read_lightGLS(
     producer   = Producer,
-    ID         = geoID,
+    ID         = geo_id,
     file       = lightfile_c,
     start = start_date,
     end   = end_date

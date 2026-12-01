@@ -77,7 +77,7 @@ if (is.na(trnfile) || !file.exists(trnfile_c))
 
 ring     <- info$Ring
 sp       <- info$Sp
-geoID    <- info$geo_alfanum
+geo_id    <- info$ID
 geo_trip <- info$geo_trip
 Producer <- info$Producer
 col.name <- info$Colony
@@ -110,7 +110,7 @@ if (nrow(twl) == 0) stop('No twilight events in date range for geo ', geo_trip)
 ```{r calib_params}
 calib.param <- select_sunAngle(
   producer  = Producer,
-  geoID     = geoID,
+  ID     = geo_id,
   colony    = col.name,
   year      = year_rec,
   calib.sum = calib.sum,
@@ -190,7 +190,7 @@ colnames(raw.points) <- c('Date_Time', 'lon', 'lat')
 
 raw.points <- bind_cols(
   Ring       = ring,       Species    = sp,
-  Colony     = col.name,   geoID      = geoID,
+  Colony     = col.name,   ID      = geo_id,
   geo_trip   = geo_trip,   Producer   = Producer,
   start_year = start_year, end_year   = end_year,
   tol_sep    = tol_res$tol_sep,
@@ -257,7 +257,7 @@ colnames(raw.points2) <- c('Date_Time', 'lon', 'lat')
 
 raw.points2 <- bind_cols(
   Ring       = ring,       Species    = sp,
-  Colony     = col.name,   geoID      = geoID,
+  Colony     = col.name,   ID      = geo_id,
   geo_trip   = geo_trip,   Producer   = Producer,
   start_year = start_year, end_year   = end_year,
   tol_sep    = tol_res$tol_sep,

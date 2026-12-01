@@ -1,4 +1,4 @@
-geoID,geo_trip,date,sum.Light,percent,light,percentage_night,dur_hours,wetdry
+ID,geo_trip,date,sum.Light,percent,light,percentage_night,dur_hours,wetdry
 11001,11001001,2002-06-20,11,0.19,TRUE,95.29861474124412,26.33,TRUE
 11001,11001001,2002-06-29,NA,NA,FALSE,96.3787744860426,151.67,TRUE
 11001,11001001,2002-06-30,109,1.86,TRUE,NA,NA,FALSE

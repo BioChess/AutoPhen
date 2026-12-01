@@ -94,7 +94,7 @@ for (i in seq_len(nrow(mdata))) {
     next
   }
 
-  geoID     <- info$geo_alfanum
+  geo_id     <- info$ID
   Producer  <- info$Producer
   col.name  <- info$Colony
   sp        <- info$Sp
@@ -102,13 +102,13 @@ for (i in seq_len(nrow(mdata))) {
   start_date <- as.Date(info$start_date, tz = 'GMT')
   end_date   <- as.Date(info$end_date,   tz = 'GMT')
 
-  cat('Processing geo (', i, ')', geoID, 'for year', year_rec, '\n')
+  cat('Processing geo (', i, ')', geo_id, 'for year', year_rec, '\n')
 
   # Calibration info for this GLS
-  calib <- calib.info %>% filter(geo_alfanum == geoID)
+  calib <- calib.info %>% filter(ID == .env$geo_id)
 
   if (nrow(calib) == 0) {
-    message("Skipping geo (", i, ") ", geoID, ": no calibration info found")
+    message("Skipping geo (", i, ") ", geo_id, ": no calibration info found")
     next
   }
   
@@ -120,7 +120,7 @@ for (i in seq_len(nrow(mdata))) {
 
   lu <- read_lightGLS(
     producer   = Producer,
-    ID         = geoID,
+    ID         = geo_id,
     file       = lightfile_c
     # start_date = start_date  # uncomment to subset to deployment period
     # end_date   = end_date
@@ -180,7 +180,7 @@ for (i in seq_len(nrow(mdata))) {
       if (dev.cur() > 1) dev.off()
 
       if (!is.data.frame(twl) || nrow(twl) == 0) {
-        message('No valid twilights for step ', step, ' of geo ', geoID)
+        message('No valid twilights for step ', step, ' of geo ', geo_id)
 
       } else {
 
@@ -196,7 +196,7 @@ for (i in seq_len(nrow(mdata))) {
         if (!dir.exists('gls_preprocessing/output/calibrations'))
           dir.create('gls_preprocessing/output/calibrations', recursive = TRUE, showWarnings = FALSE)
 
-        file_trn <- paste(geoID, sp, year_rec, col.name, step_name, '.trn', sep = '_')
+        file_trn <- paste(geo_id, sp, year_rec, col.name, step_name, '.trn', sep = '_')
         write.table(trn,
                     file      = paste0('gls_preprocessing/output/calibrations/', file_trn),
                     sep       = ',',
@@ -227,18 +227,18 @@ for (i in seq_len(nrow(mdata))) {
           silent = TRUE
         )
         if (inherits(calib_SGAT, 'try-error')) {
-          message('  Error in SGAT calibration at step ', step, ' of geo ', geoID)
+          message('  Error in SGAT calibration at step ', step, ' of geo ', geo_id)
           calib_SGAT <- c(NA_real_, NA_real_, NA_real_, NA_real_)
         }
       }
 
     } else {
-      message('  No calibration information for step ', step, ' of geo ', geoID)
+      message('  No calibration information for step ', step, ' of geo ', geo_id)
     }
 
     # Build one row for this calibration step
     twl_error <- bind_cols(
-      geoID      = geoID,
+      ID      = geo_id,
       Producer   = Producer,
       Year       = year_rec,
       Colony     = col.name,
@@ -257,7 +257,7 @@ for (i in seq_len(nrow(mdata))) {
 
   # Collapse the 3 steps into one row per GLS
   twl_error_GLS <- bind_rows(twl_error.list) %>%
-    group_by(geoID, Producer, Year, Colony) %>%
+    group_by(ID, Producer, Year, Colony) %>%
     summarise(across(everything(), ~ na.omit(.x)[1]), .groups = 'drop')
 
   calib.list_SGAT[[i]] <- twl_error_GLS
@@ -267,7 +267,7 @@ for (i in seq_len(nrow(mdata))) {
     !all(is.na(x[, grep("zenith_", colnames(x), value = TRUE)]))
   }))
   mdata[i, "Calib.param"] <- ifelse(has_calib_param, "Yes", "No")
-  cat('Geo (', i, ')', geoID, 'done\n\n')
+  cat('Geo (', i, ')', geo_id, 'done\n\n')
 }
 
 write_csv(mdata, file = 'gls_preprocessing/input/GLS.files.csv')
@@ -306,7 +306,7 @@ for (p in prd) {
   calib_list[[p]] <- cal.df
 }
 
-calib.all <- bind_rows(calib_list) %>% arrange(geoID)
+calib.all <- bind_rows(calib_list) %>% arrange(ID)
 
 
 # =============================================================================
@@ -315,16 +315,16 @@ calib.all <- bind_rows(calib_list) %>% arrange(geoID)
 
 calib.all_SGAT2 <- calib.all %>%
   mutate(
-    # One value per GLS: when the three calibration periods are available,
-    # the first deployment period (PD1, most reliable) is used; otherwise,
-    # the mean of the available periods of that GLS
+    # One value per GLS: mean of its available calibration periods (one, two
+    # or three). GLS without any period get NA and use the colony/year/producer
+    # mean (section 8) in steps 2 and 3
     mean_zenith     = calib_value(zenith_PD1, zenith_PD2, zenith_PR3),
     mean_zenith0    = calib_value(zenith0_PD1, zenith0_PD2, zenith0_PR3),
     mean_alpha.mean = calib_value(alpha.mean_PD1, alpha.mean_PD2,
                                   alpha.mean_PR3),
     mean_alpha.sd   = calib_value(alpha.sd_PD1, alpha.sd_PD2, alpha.sd_PR3)
   ) %>%
-  filter(!duplicated(geoID))
+  filter(!duplicated(ID))
 
 # Diagnostic plots
 par(mfrow = c(3, 2))
@@ -335,8 +335,7 @@ hist(calib.all_SGAT2$mean_zenith0,     main = "Mean zenith0",     xlab = "")
 hist(calib.all_SGAT2$mean_alpha.mean,  main = "Mean alpha.mean",  xlab = "")
 hist(calib.all_SGAT2$mean_alpha.sd,    main = "Mean alpha.sd",    xlab = "")
 
-# The ID column is saved as 'geo_alfanum', the same name as in the input files
-write_csv(calib.all_SGAT2 %>% rename(geo_alfanum = geoID),
+write_csv(calib.all_SGAT2,
           file = 'gls_preprocessing/output/Supervised_calibrations_SGAT.csv')
 cat('Calibration parameters saved to output/Supervised_calibrations_SGAT.csv\n')
 
@@ -349,7 +348,7 @@ cat('Calibration parameters saved to output/Supervised_calibrations_SGAT.csv\n')
 calib_SGAT_summary <- calib.all_SGAT2 %>%
   group_by(Colony, Year, Producer) %>%
   dplyr::summarise(
-    n_geos          = n_distinct(geoID),
+    n_geos          = n_distinct(ID),
     mean_zenith     = mean(mean_zenith,     na.rm = TRUE),
     mean_zenith0    = mean(mean_zenith0,    na.rm = TRUE),
     mean_alpha.mean = mean(mean_alpha.mean, na.rm = TRUE),

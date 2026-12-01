@@ -114,18 +114,18 @@ info       <- mdata[i, ]
 lightfile  <- if_else(!is.na(info$File.adjlux), info$File.adjlux, info$File.lux)
 lightfile_c <- paste0(gls.dir, lightfile)
 
-geoID    <- info$geo_alfanum
+geo_id    <- info$ID
 Producer <- info$Producer   # e.g. "Migrate Technology", "Biotrack"
 col.name <- info$Colony
 sp       <- info$Sp
 year_rec <- info$Year_rec
 
-cat('Processing geo (', i, ')', geoID, 'for year', year_rec, '\n')
+cat('Processing geo (', i, ')', geo_id, 'for year', year_rec, '\n')
 
 # Calibration info for this GLS
-calib <- calib.info %>% filter(geo_alfanum == geoID)
+calib <- calib.info %>% filter(ID == .env$geo_id)
 
-if (nrow(calib) == 0) stop("No calibration info for geo ", geoID, " — check Info.calibrations.csv")
+if (nrow(calib) == 0) stop("No calibration info for geo ", geo_id, " — check Info.calibrations.csv")
 ```
 
 We can also extract additional metadata useful for saving outputs or working across colonies and species.
@@ -140,7 +140,7 @@ end_date   <- as.Date(info$end_date,   tz = 'GMT')
 ```{r read_light}
 lu <- read_lightGLS(
   producer = Producer,
-  ID       = geoID,
+  ID       = geo_id,
   file     = lightfile_c
   # start_date = start_date  # uncomment to subset to deployment period
   # end_date   = end_date
@@ -151,7 +151,7 @@ lu <- read_lightGLS(
 
 For each of the (up to) three calibration periods we run the interactive `calib_period` function — which displays the light image and lets the user review twilight events — and then extract SGAT parameters via `thresholdCalibration`.
 
-> **⚠️ Interactive step — run chunk by chunk from RStudio, do not use *Render*.** `calib_period` opens a plot window that requires manual interaction (clicking to accept or correct twilight events). Make sure all previous chunks have been run first so that `lu`, `calib`, `geoID`, etc. are available in your environment.
+> **⚠️ Interactive step — run chunk by chunk from RStudio, do not use *Render*.** `calib_period` opens a plot window that requires manual interaction (clicking to accept or correct twilight events). Make sure all previous chunks have been run first so that `lu`, `calib`, `geo_id`, etc. are available in your environment.
 
 ```{r calib_init}
 # Initialise accumulator lists before the interactive loop
@@ -224,7 +224,7 @@ for (step in 1:3) {
       if (!dir.exists('gls_preprocessing/output/calibrations'))
         dir.create('gls_preprocessing/output/calibrations', recursive = TRUE, showWarnings = FALSE)
 
-      file_trn <- paste(geoID, sp, year_rec, col.name, step_name, '.trn', sep = '_')
+      file_trn <- paste(geo_id, sp, year_rec, col.name, step_name, '.trn', sep = '_')
       write.table(trn,
                   file      = paste0('gls_preprocessing/output/calibrations/', file_trn),
                   sep       = ',',
@@ -250,7 +250,7 @@ for (step in 1:3) {
 
   # Build one row for this calibration step
   twl_error <- bind_cols(
-    geoID      = geoID,
+    ID      = geo_id,
     Producer   = Producer,
     Year       = year_rec,
     Colony     = col.name,
@@ -268,11 +268,11 @@ for (step in 1:3) {
 
 # Collapse the 3 steps into one row per GLS and store in global list
 twl_error_GLS <- bind_rows(twl_error.list) %>%
-  group_by(geoID, Producer, Year, Colony) %>%
+  group_by(ID, Producer, Year, Colony) %>%
   summarise(across(everything(), ~ na.omit(.x)[1]), .groups = 'drop')
 
 calib.list_SGAT[[i]] <<- twl_error_GLS
-cat('Geo (', i, ')', geoID, 'done — move to next GLS by changing i and re-running from 4.1\n')
+cat('Geo (', i, ')', geo_id, 'done — move to next GLS by changing i and re-running from 4.1\n')
 ```
 
 ```{r join_calib, eval=FALSE}
@@ -319,26 +319,26 @@ for (p in prd) {
   calib_list[[p]] <- cal.df
 }
 
-calib.all <- bind_rows(calib_list) %>% arrange(geoID)
+calib.all <- bind_rows(calib_list) %>% arrange(ID)
 ```
 
 ## 6. Mean values of calibration parameters
 
-Once outliers are removed we calculate mean values per GLS. When all three periods are available we use the pre-deployment value (most reliable); otherwise we average the available periods.
+Once outliers are removed we calculate one value per GLS: the mean of its available calibration periods (one, two or three). GLS without any valid calibration period use the mean of their colony, year and producer (next section).
 
 ```{r mean_calib}
 calib.all_SGAT2 <- calib.all %>%
   mutate(
-    # One value per GLS: when the three calibration periods are available,
-    # the first deployment period (PD1, most reliable) is used; otherwise,
-    # the mean of the available periods of that GLS
+    # One value per GLS: mean of its available calibration periods (one, two
+    # or three). GLS without any period get NA and use the colony/year/producer
+    # mean (section 8) in steps 2 and 3
     mean_zenith     = calib_value(zenith_PD1, zenith_PD2, zenith_PR3),
     mean_zenith0    = calib_value(zenith0_PD1, zenith0_PD2, zenith0_PR3),
     mean_alpha.mean = calib_value(alpha.mean_PD1, alpha.mean_PD2,
                                   alpha.mean_PR3),
     mean_alpha.sd   = calib_value(alpha.sd_PD1, alpha.sd_PD2, alpha.sd_PR3)
   ) %>%
-  filter(!duplicated(geoID))
+  filter(!duplicated(ID))
 
 # Diagnostic plots
 par(mfrow = c(3, 2))
@@ -349,8 +349,7 @@ hist(calib.all_SGAT2$mean_zenith0,    main = "Mean zenith0",    xlab = "")
 hist(calib.all_SGAT2$mean_alpha.mean, main = "Mean alpha.mean", xlab = "")
 hist(calib.all_SGAT2$mean_alpha.sd,   main = "Mean alpha.sd",   xlab = "")
 
-# The ID column is saved as 'geo_alfanum', the same name as in the input files
-write_csv(calib.all_SGAT2 %>% rename(geo_alfanum = geoID),
+write_csv(calib.all_SGAT2,
           file = 'gls_preprocessing/output/Supervised_calibrations_SGAT.csv')
 ```
 
@@ -360,7 +359,7 @@ Finally, we summarise calibration parameters per colony, species and year. This 
 calib_SGAT_summary <- calib.all_SGAT2 %>%
   group_by(Colony, Year, Producer) %>%
   dplyr::summarise(
-    n_geos          = n_distinct(geoID),
+    n_geos          = n_distinct(ID),
     mean_zenith     = mean(mean_zenith,     na.rm = TRUE),
     mean_zenith0    = mean(mean_zenith0,    na.rm = TRUE),
     mean_alpha.mean = mean(mean_alpha.mean, na.rm = TRUE),

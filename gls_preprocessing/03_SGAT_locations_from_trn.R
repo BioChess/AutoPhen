@@ -71,7 +71,7 @@ for (i in seq_len(nrow(mdata2))) {
 
   ring      <- info$Ring
   sp        <- info$Sp
-  geoID     <- info$geo_alfanum
+  geo_id     <- info$ID
   geo_trip  <- info$geo_trip
   Producer  <- info$Producer
   col.name  <- info$Colony
@@ -102,7 +102,7 @@ for (i in seq_len(nrow(mdata2))) {
 
   calib.param <- select_sunAngle(
     producer  = Producer,
-    geoID     = geoID,
+    ID     = geo_id,
     colony    = col.name,
     year      = year_rec,
     calib.sum = calib.sum,
@@ -174,7 +174,7 @@ for (i in seq_len(nrow(mdata2))) {
 
   raw.points <- bind_cols(
     Ring       = ring,       Species    = sp,
-    Colony     = col.name,   geoID      = geoID,
+    Colony     = col.name,   ID      = geo_id,
     geo_trip   = geo_trip,   Producer   = Producer,
     start_year = start_year, end_year   = end_year,
     tol_sep    = tol_res$tol_sep,
@@ -232,7 +232,7 @@ for (i in seq_len(nrow(mdata2))) {
 
   raw.points2 <- bind_cols(
     Ring       = ring,       Species    = sp,
-    Colony     = col.name,   geoID      = geoID,
+    Colony     = col.name,   ID      = geo_id,
     geo_trip   = geo_trip,   Producer   = Producer,
     start_year = start_year, end_year   = end_year,
     tol_sep    = tol_res$tol_sep,

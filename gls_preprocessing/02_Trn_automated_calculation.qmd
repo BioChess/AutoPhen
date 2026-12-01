@@ -80,7 +80,7 @@ info        <- mdata[i, ]
 lightfile   <- if_else(!is.na(info$File.adjlux), info$File.adjlux, info$File.lux)
 lightfile_c <- paste0(gls.dir, lightfile)
 
-geoID    <- info$geo_alfanum
+geo_id    <- info$ID
 geo_trip <- info$geo_trip
 Producer <- info$Producer
 col.name <- info$Colony
@@ -99,7 +99,7 @@ The function `select_sunAngle` selects the zenith angle from the individual cali
 ```{r sun_angle}
 sun_angle <- select_sunAngle(
   producer  = Producer,
-  geoID     = geoID,
+  ID     = geo_id,
   colony    = col.name,
   year      = year_rec,
   calib.sum = calib.sum,
@@ -115,13 +115,13 @@ We read the raw light data subset to the deployment and recovery dates. We then 
 ```{r read_light}
 lu <- read_lightGLS(
   producer   = Producer,
-  ID         = geoID,
+  ID         = geo_id,
   file       = lightfile_c,
   start = start_date,
   end   = end_date
 )
 
-if (is.null(lu) || nrow(lu) == 0) stop('No light data for geo ', geoID)
+if (is.null(lu) || nrow(lu) == 0) stop('No light data for geo ', geo_id)
 
 # Recording interval in minutes
 li <- median(difftime(lu$dtime[2:nrow(lu)], lu$dtime[1:(nrow(lu) - 1)], units = 'mins'))

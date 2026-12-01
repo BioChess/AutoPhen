@@ -41,7 +41,7 @@ read_lightGLS <- function(producer, ID, file,
     lu <- lu[, c(5, 6)]
 
   } else if (producer == 'Migrate Technology') {
-    # FIX: use argument 'ID' (not global 'geoID') in message and condition
+    # Use the argument 'ID' (GLS ID) in message and condition
     if (!is.null(MTexcep) && ID %in% MTexcep) {
       cat(paste0('File from geo ', ID, ' cannot be opened by readMTlux function\n'))
       lu <- read.csv(file, skip = 19, sep = '\t',
@@ -149,17 +149,17 @@ calib_out <- function(data, vars) {
 
 ################################################################################
 
-# Function to get one calibration value per GLS from the values of the three
-# calibration periods (PD1, PD2, PR3). When the three are available, PD1 is
-# used; otherwise, the mean of the available periods. NA if none is available.
+# Function to get one calibration value per GLS: the mean of the available
+# calibration periods (PD1, PD2, PR3), whether there are one, two or three.
+# NA if none is available (then the colony/year/producer mean is used in
+# steps 2 and 3, see select_sunAngle).
 #
 # @pd1, @pd2, @pr3 : numeric vectors (one element per GLS)
 
 calib_value <- function(pd1, pd2, pr3) {
-  m <- cbind(pd1, pd2, pr3)
-  avg <- rowMeans(m, na.rm = TRUE)
+  avg <- rowMeans(cbind(pd1, pd2, pr3), na.rm = TRUE)
   avg[is.nan(avg)] <- NA_real_
-  ifelse(rowSums(is.na(m)) == 0, pd1, avg)
+  avg
 }
 
 
@@ -170,27 +170,24 @@ calib_value <- function(pd1, pd2, pr3) {
 # the colony/year/producer summary.
 #
 # @producer  : producer string (e.g. "Migrate Technology", "Biotrack")
-# @geoID     : ID of the geolocator (used to look up individual calibration)
+# @ID        : ID of the geolocator (column 'ID' of the calibration file)
 # @colony    : colony name
 # @year      : recovery year
 # @calib.sum : data frame with summary calibration parameters per colony/year
 # @calibs    : data frame with individual calibration parameters per GLS
 # @param     : if FALSE return sun_angle scalar; if TRUE return full calib list
 
-select_sunAngle <- function(producer, geoID, colony, year,
+select_sunAngle <- function(producer, ID, colony, year,
                             calib.sum, calibs, param = TRUE) {
 
-  # The ID column is 'geo_alfanum' (older outputs of step 1 used 'geoID').
-  # IDs are compared as text, because read_csv can read them as numbers in
-  # one file and as text in another
-  id_col <- intersect(c('geo_alfanum', 'geoID'), names(calibs))[1]
-  if (is.na(id_col)) {
-    stop("The calibration file needs a column 'geo_alfanum' with the GLS ID. ",
+  if (!'ID' %in% names(calibs)) {
+    stop("The calibration file needs a column 'ID' with the GLS ID. ",
          "Run step 1 again (01_Supervised_GLS_calibrations).")
   }
-  id_value <- as.character(geoID)
-  calib <- calibs[as.character(calibs[[id_col]]) == id_value &
-                    !is.na(calibs[[id_col]]), ]
+  # IDs are compared as text, because read_csv can read them as numbers in
+  # one file and as text in another
+  calib <- calibs[as.character(calibs$ID) == as.character(ID) &
+                    !is.na(calibs$ID), ]
   # GLS with an individual calibration but without valid parameters
   # use the colony summary
   calib <- calib[!is.na(calib$mean_zenith), ]
