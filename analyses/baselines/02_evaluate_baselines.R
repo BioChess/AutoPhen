@@ -26,7 +26,7 @@
 # Output: output/baselines/_results/baselines_per_track.csv
 #         output/baselines/_results/baselines_summary.csv
 #         output/baselines/_results/baselines_by_distance.csv (simulations)
-#         (Figure 4: analyses/figure4_method_comparison.R)
+#         (Figure 5: analyses/figure5_method_comparison.R)
 # =============================================================================
 
 pacman::p_load('tidyverse')
@@ -226,7 +226,7 @@ if (any(!is.na(per_track$distance))) {
 # =============================================================================
 # 4. FIGURE ----
 # =============================================================================
-# Figure 4 of the paper is made with analyses/figure4_method_comparison.R,
+# Figure 5 of the paper is made with analyses/figure5_method_comparison.R,
 # from baselines_per_track.csv.
 
 cat('Results in', res_dir, '\n')

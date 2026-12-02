@@ -149,7 +149,7 @@ g_err <- ggplot(errs, aes(movement, diff, fill = distance)) +
        caption = 'Dashed lines: 3 days before and after the true date. Pseudo-logarithmic scale.') +
   theme_sim
 save_fig(g_err, res_dir, 'fig_sim_date_errors', 17, 20,
-         paper_name = 'FigureS4_simulation_date_errors')
+         paper_name = 'Figure3_simulation_date_errors')
 
 # --- 3.2. Results as a function of the ratios ---------------------------------------
 res <- per_track %>%

@@ -1,5 +1,5 @@
 # =============================================================================
-# FIGURE 4: COMPARISON WITH SIMPLER METHODS
+# FIGURE 5: COMPARISON WITH SIMPLER METHODS
 # =============================================================================
 # Author: Diego Vicente-Sastre
 # Description: Mean (and bootstrap 95% CI) per track of the correct
@@ -10,8 +10,8 @@
 #   real GLS tracks of Calonectris compared with the supervised reference).
 # Input:  output/baselines/_results/baselines_per_track.csv
 #         (analyses/baselines/02_evaluate_baselines.R)
-# Output: output/baselines/_results/Figure4_method_comparison (PNG, PDF)
-#         figures/Figure4_method_comparison (PNG, PDF, TIFF)
+# Output: output/baselines/_results/Figure5_method_comparison (PNG, PDF)
+#         figures/Figure5_method_comparison (PNG, PDF, TIFF)
 # =============================================================================
 
 pacman::p_load('tidyverse')
@@ -66,6 +66,6 @@ fig <- ggplot(fig_dat, aes(x = 100 * mean, y = method, colour = is_main)) +
         strip.text = element_text(size = rel(0.8)),
         strip.clip = 'off')
 
-save_fig(fig, res_dir, 'Figure4_method_comparison', 17, 10,
-         paper_name = 'Figure4_method_comparison', tiff = TRUE)
+save_fig(fig, res_dir, 'Figure5_method_comparison', 17, 10,
+         paper_name = 'Figure5_method_comparison', tiff = TRUE)
 cat('Figure saved in', res_dir, 'and figures/\n')

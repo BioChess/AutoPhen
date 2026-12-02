@@ -42,7 +42,7 @@ msd <- function(x, d = 1) {
 }
 
 # Groups of the tables: distance classes of the simulations, then species
-# (in the order of Figure 3)
+# (in the order of Figure 4)
 sp_order <- c('CALBOR', 'CALDIO', 'CALEDW', 'PUFPUF', 'PUFMAU', 'HYDCAS', 'HYDJAB')
 md <- read_csv(file.path('data', 'All_metadata.csv'), show_col_types = FALSE) %>%
   distinct(Sp, Common_name)
