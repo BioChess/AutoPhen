@@ -201,7 +201,6 @@ tab4 <- summ_all %>%
             `Migration segments` = msd(n_seg_mig),
             `Wintering segments` = msd(n_seg_W),
             Agreement = msd(Agreement, 2),
-            `Flagged segments` = msd(n_check_seg),
             `Flagged segments (%)` = msd(check_pct),
             `Flagged by equinox (%)` = msd(eq_pct),
             `Flagged by low agreement (%)` = msd(low_pct),
