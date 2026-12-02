@@ -7,9 +7,10 @@
 #            error, distance class and date: dates not estimated, bias
 #            (median signed error), median absolute error, and percentage of
 #            dates within 1, 3 and 7 days.
-#   Table 3  Extra trajectory metrics used in the first clustering (besides
-#            the core metrics), per distance class of the simulations (GLS-like
-#            error) and per species (real tracks).
+#   Table 3  Additional trajectory metrics used in the first clustering
+#            (besides the core metrics), per distance class of the simulations
+#            (GLS-like error) and per species (real tracks). Only metrics used
+#            in at least 5% of the tracks of some group are shown.
 #   Table 4  Segmentation and classification per distance class of the
 #            simulations (GLS-like error) and per species: segments, clusters,
 #            segments of each class, agreement, and flagged segments.
@@ -162,7 +163,12 @@ tab3 <- tab3_long %>%
   select(group, N, extra, cell) %>%
   arrange(extra) %>%
   pivot_wider(names_from = extra, values_from = cell, values_fill = '0 (0.0)') %>%
-  arrange(group) %>%
+  arrange(group)
+# Keep only the metrics used in at least 5% of the tracks of some group
+pct_of <- function(x) as.numeric(str_match(x, '\\(([0-9.]+)\\)')[, 2])
+keep <- names(tab3)[sapply(tab3, function(x) is.character(x) &&
+                             !all(is.na(pct_of(x))) && max(pct_of(x), na.rm = TRUE) >= 5)]
+tab3 <- tab3 %>% select(group, N, all_of(keep)) %>%
   rename(`Distance class / species` = group)
 write_csv(tab3, file.path(out_dir, 'Table3_extra_metrics.csv'))
 
