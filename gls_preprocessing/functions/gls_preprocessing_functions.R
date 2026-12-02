@@ -230,6 +230,7 @@ select_sunAngle <- function(producer, ID, colony, year,
 # @twl    : twilight data frame with Twilight and Rise columns
 # @zenith : zenith angle for thresholdPath
 # @n      : step size for tol sequence (default 0.001)
+# @tol_max: largest tol value tested (default 0.2)
 # @Sep_eq : Date of September equinox
 # @Mar_eq : Date of March equinox
 # @d      : number of days around equinox to evaluate
@@ -237,7 +238,7 @@ select_sunAngle <- function(producer, ID, colony, year,
 # @k2     : fraction of cumulative latitude change to select spring tol (default 0.5)
 # @plot   : whether to display diagnostic plots
 
-calc_tol <- function(twl, zenith, n = 0.001, Sep_eq, Mar_eq, d,
+calc_tol <- function(twl, zenith, n = 0.001, tol_max = 0.2, Sep_eq, Mar_eq, d,
                      k1 = 0.95, k2 = 0.5, plot = TRUE) {
 
   require(SGAT)
@@ -249,7 +250,7 @@ calc_tol <- function(twl, zenith, n = 0.001, Sep_eq, Mar_eq, d,
                   as.Date(twl$Twilight) <= (Mar_eq + d))
   t <- c(tsep, tmar)
 
-  tol_seq <- seq(from = n, to = 0.2, by = n)
+  tol_seq <- seq(from = n, to = tol_max, by = n)
 
   m <- matrix(0, nrow = length(tol_seq), ncol = 6)
   colnames(m) <- c('tol', 'dif.lat', 'dif.lat.sep', 'dif.lat.mar',

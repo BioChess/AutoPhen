@@ -12,6 +12,20 @@ Run the scripts in order, from the project root (open `AutoPhen.Rproj`):
 
 All paths are relative to the project root (e.g. `gls_preprocessing/input/`).
 
+## Parameters to adjust to your species
+
+At the start of step 3 (section 2b) there are the parameters of the positions:
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `eq_sep`, `eq_mar` | `'09-21'`, `'03-21'` | Equinox dates (month-day) |
+| `eq_window` | 20 | Days before and after each equinox used to choose `tol` |
+| `tol_step`, `tol_max` | 0.001, 0.2 | `tol` values tested |
+| `k_sep`, `k_mar` | 0.95, 0.5 | Proportion of the total decrease of the latitude range around each equinox used to choose `tol`. A lower value gives a less restrictive `tol`, which keeps more of the real latitudinal movement: use a lower value for the equinox during which the species migrates |
+| `colony_offset_km` | 100 | Distance from the colony (km) of the positions on days with mostly dry nights |
+
+Calibration (step 1) and twilight cleaning (step 2) also have parameters at the start of each script (calibration method, light threshold).
+
 ## Extra packages
 
 These scripts need four packages that are only available on GitHub (`GeoLight`, `TwGeos`, `BAStag`, `SGAT`). They are installed with `00_setup.R` when `install_gls_preprocessing <- TRUE`.

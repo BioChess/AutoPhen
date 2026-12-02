@@ -44,6 +44,32 @@ col.days  <- read_csv('gls_preprocessing/input/colony_dates.csv')
 
 
 # =============================================================================
+# 2b. PARAMETERS OF THE POSITIONS ----
+# =============================================================================
+# Equinox dates (month-day) and window (days before and after each equinox)
+# used to choose the tol parameter of thresholdPath()
+eq_sep    <- '09-21'
+eq_mar    <- '03-21'
+eq_window <- 20
+
+# tol values tested, from tol_step to tol_max
+tol_step <- 0.001
+tol_max  <- 0.2
+
+# Proportion of the total decrease of the latitude range around each equinox
+# used to choose tol (the smallest tol that reaches this proportion). A lower
+# value gives a less restrictive tol, which keeps more of the real latitudinal
+# movement: use a lower value for the equinox during which the species
+# migrates, and a higher value for the equinox when it does not move much.
+k_sep <- 0.95   # September equinox
+k_mar <- 0.5    # March equinox
+
+# Positions on days with mostly dry nights (bird probably on land) are placed
+# at a random point at this distance from the colony (km)
+colony_offset_km <- 100
+
+
+# =============================================================================
 # 3. MAIN LOOP: SGAT POSITIONS PER GLS ----
 # =============================================================================
 
@@ -121,13 +147,14 @@ for (i in seq_len(nrow(mdata2))) {
 
   # --- 3.3. Determine tol parameter -----------------------------------------
 
-  Sep_eq <- as.Date(paste0(start_year, '-09-21'))
-  Mar_eq <- as.Date(paste0(end_year,   '-03-21'))
+  Sep_eq <- as.Date(paste0(start_year, '-', eq_sep))
+  Mar_eq <- as.Date(paste0(end_year,   '-', eq_mar))
 
   tol_res <- tryCatch(
-    calc_tol(twl, zenith = zenith, n = 0.001, d = 20,
+    calc_tol(twl, zenith = zenith, n = tol_step, tol_max = tol_max,
+             d = eq_window,
              Sep_eq = Sep_eq, Mar_eq = Mar_eq,
-             k1 = 0.95, k2 = 0.5, plot = T),
+             k1 = k_sep, k2 = k_mar, plot = T),
     error = function(e) {
       message('  tol calculation failed: ', e$message)
       NULL
@@ -164,7 +191,7 @@ for (i in seq_len(nrow(mdata2))) {
   cat('  Initial path determined\n')
 
   # Plot raw track
-  p1 <- plot_SGAT(x0, time, d = 20, Sep_eq, Mar_eq, col_lat, col_lon)
+  p1 <- plot_SGAT(x0, time, d = eq_window, Sep_eq, Mar_eq, col_lat, col_lon)
   print(p1)
 
   # --- 3.5. Save raw SGAT track ---------------------------------------------
@@ -216,14 +243,14 @@ for (i in seq_len(nrow(mdata2))) {
       x0[k, 'lat'] <- col_lat
     } else if (fixedx[k] == 2) {
       random_p     <- geosphere::destPoint(p = c(col_lon, col_lat),
-                                           b = runif(1, 0, 360), d = 100 * 1000)
+                                           b = runif(1, 0, 360), d = colony_offset_km * 1000)
       x0[k, 'lon'] <- as.numeric(random_p[1])
       x0[k, 'lat'] <- as.numeric(random_p[2])
     }
   }
 
   # Plot colony-corrected track
-  p2 <- plot_SGAT(x0, time, d = 20, Sep_eq, Mar_eq, col_lat, col_lon)
+  p2 <- plot_SGAT(x0, time, d = eq_window, Sep_eq, Mar_eq, col_lat, col_lon)
   print(p2)
   cat('  Colony days corrected\n')
 
