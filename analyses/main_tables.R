@@ -4,9 +4,9 @@
 # Author: Diego Vicente-Sastre
 # Description: Tables of the main text, from the outputs of the workflow.
 #   Table 2  Error of the dates in the simulations, per type of observation
-#            error and date: dates not estimated, bias (median signed error),
-#            median, 90th percentile and maximum absolute error, and
-#            percentage of dates within 1, 3 and 7 days.
+#            error, distance class and date: dates not estimated, bias
+#            (median signed error), median absolute error, and percentage of
+#            dates within 1, 3 and 7 days.
 #   Table 3  Extra trajectory metrics used in the first clustering (besides
 #            the core metrics), per distance class of the simulations (GLS-like
 #            error) and per species (real tracks).
@@ -15,8 +15,7 @@
 #            segments of each class, agreement, and flagged segments.
 #   Simulations: tracks with GLS-like error and no migration at an equinox
 #   ('gls'); the other types of error are in the supplementary information.
-# Input:  output/simulations/_results/sim_dates_by_error.csv,
-#         output/simulations/_results/sim_per_track.csv (simulations/03)
+# Input:  output/simulations/_results/sim_per_track.csv (simulations/03)
 #         output/simulations/gls/Summary_segmentation.csv,
 #         output/simulations/gls/Segmentation_results.csv (simulations/02)
 #         output/full/Summary_segmentation.csv,
@@ -94,20 +93,31 @@ date_names <- c(B1_dep = 'Breeding area departure',
 error_names <- c(none = 'No error', gls = 'GLS-like error',
                  gls_eq = 'GLS-like error, equinox migration')
 
-tab2 <- read_csv(file.path(sim_res, 'sim_dates_by_error.csv'),
+distance_names <- c(long = 'Long', medium = 'Medium', short = 'Short')
+
+# Error of each date (estimated minus true date, days) per simulated track.
+# Percentages are of all the tracks, so dates not estimated count as wrong.
+tab2 <- read_csv(file.path(sim_res, 'sim_per_track.csv'),
                  show_col_types = FALSE) %>%
-  transmute(`Observation error` = factor(error_names[error], levels = error_names),
-            Date = factor(date_names[date], levels = date_names),
-            N = n_dates,
-            `Not estimated` = missing,
-            `Bias (days)` = bias_median,
-            `Median abs. error (days)` = abs_median,
-            `90th percentile abs. error (days)` = round(abs_p90),
-            `Maximum abs. error (days)` = abs_max,
-            `\u2264 1 day (%)` = within1_pct,
-            `\u2264 3 days (%)` = within3_pct,
-            `\u2264 7 days (%)` = within7_pct) %>%
-  arrange(`Observation error`, Date)
+  select(ID, error, distance, err_B1_dep, err_W_arr, err_W_dep, err_B2_arr) %>%
+  pivot_longer(starts_with('err_'), names_to = 'date', values_to = 'diff',
+               names_prefix = 'err_') %>%
+  group_by(error, distance, date) %>%
+  summarise(N = n(),
+            `Not estimated` = sum(is.na(diff)),
+            `Bias (days)` = median(diff, na.rm = TRUE),
+            `Median abs. error (days)` = median(abs(diff), na.rm = TRUE),
+            pct1 = round(100 * mean(abs(diff) <= 1 & !is.na(diff)), 1),
+            pct3 = round(100 * mean(abs(diff) <= 3 & !is.na(diff)), 1),
+            pct7 = round(100 * mean(abs(diff) <= 7 & !is.na(diff)), 1),
+            .groups = 'drop') %>%
+  mutate(`Observation error` = factor(error_names[error], levels = error_names),
+         Distance = factor(distance_names[distance], levels = distance_names),
+         Date = factor(date_names[date], levels = date_names)) %>%
+  arrange(`Observation error`, Distance, Date) %>%
+  select(`Observation error`, Distance, Date, `Not estimated`:pct7) %>%
+  rename_with(~ c('\u2264 1 day (%)', '\u2264 3 days (%)', '\u2264 7 days (%)'),
+              c(pct1, pct3, pct7))
 write_csv(tab2, file.path(out_dir, 'Table2_simulation_dates.csv'))
 
 
