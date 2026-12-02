@@ -3,7 +3,7 @@
 # =============================================================================
 # Author: Diego Vicente-Sastre
 # Description: Processes raw GLS light data into twilight events (.trn files).
-#              Uses twilightCalc (GeoLight), twilight_cleanup and move_twilights
+#              Uses findTwilights (TwGeos), twilight_cleanup and move_twilights
 #              (SEATRACK) to calculate, clean and adjust twilight events.
 #              Output .trn files are used as input for SGAT location modelling.
 # =============================================================================
@@ -46,6 +46,11 @@ source('gls_preprocessing/functions/gls_preprocessing_functions.R')
 mdata     <- read_csv('gls_preprocessing/input/GLS.files.csv',                    col_names = TRUE)
 calibs    <- read_csv('gls_preprocessing/output/Supervised_calibrations_SGAT.csv', col_names = TRUE)
 calib.sum <- read_csv('gls_preprocessing/output/Summary_SGAT_calibrations.csv',    col_names = TRUE)
+
+# Parameters of the twilight detection (TwGeos::findTwilights)
+light_threshold <- 2    # light value above which it is considered daytime
+dark_min        <- 15   # minimum duration of darkness (minutes); shorter dark
+                        # periods (e.g. shading) are ignored
 
 
 # =============================================================================
@@ -134,14 +139,15 @@ for (i in seq_len(nrow(mdata))) {
 
   # --- 3.3. Calculate twilight events ----------------------------------------
 
-  # For most recent R versions!!
+  # findTwilights (TwGeos) is used instead of twilightCalc (GeoLight), which
+  # does not work in recent R versions; both use a light threshold
   twl <- try(
     TwGeos::findTwilights(
     tagdata   = lu,
-    threshold = 2,        
+    threshold = light_threshold,
     include   = lu$dtime,
     extend    = 0,
-    dark.min  = 15             # ignorar sombreados < 15 min
+    dark.min  = dark_min
   ), 
   silent = TRUE
   )

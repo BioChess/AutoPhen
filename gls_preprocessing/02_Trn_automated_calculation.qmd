@@ -15,7 +15,7 @@ execute:
 
 Light-level geolocators (GLS) record ambient light intensity at fixed intervals throughout the deployment period. From these raw light measurements, it is possible to infer the timing of sunrise and sunset — so-called twilight events — which are then used to estimate geographic positions based on the time of local noon (longitude) and day length (latitude).
 
-This script processes the raw light data for each GLS into a set of twilight events saved as `.trn` files. These files are the main input for the SGAT location modelling in the next step. The automated procedure uses three main steps: (1) detection of twilight events with `twilightCalc` from the `GeoLight` package, (2) removal of unrealistic events with `twilight_cleanup`, and (3) adjustment of slightly displaced events with `move_twilights`.
+This script processes the raw light data for each GLS into a set of twilight events saved as `.trn` files. These files are the main input for the SGAT location modelling in the next step. The automated procedure uses three main steps: (1) detection of twilight events with `findTwilights` from the `TwGeos` package, (2) removal of unrealistic events with `twilight_cleanup`, and (3) adjustment of slightly displaced events with `move_twilights`.
 
 ## 2. Load packages and functions
 
@@ -140,9 +140,12 @@ Mar_eq <- as.Date(paste0(end_year,   '-03-21'))
 
 ### 4.3. Automated calculation of twilight events
 
-Twilight events are detected with `twilightCalc` from `GeoLight`. Two custom SEATRACK functions then refine the results: `twilight_cleanup` removes unrealistic events, and `move_twilights` corrects events that are slightly displaced relative to the running mean.
+Twilight events are detected with `findTwilights` from `TwGeos` (light threshold `light_threshold`; dark periods shorter than `dark_min` minutes, e.g. shading, are ignored). It replaces `twilightCalc` from `GeoLight`, which does not work in recent R versions. Two custom SEATRACK functions then refine the results: `twilight_cleanup` removes unrealistic events, and `move_twilights` corrects events that are slightly displaced relative to the running mean.
 
 ```{r twilight_calc}
+light_threshold <- 2    # light value above which it is considered daytime
+dark_min        <- 15   # minimum duration of darkness (minutes)
+
 # twl <- try(
 #   twilightCalc(lu$dtime, lu$lux,
 #                ask            = F,
@@ -151,13 +154,12 @@ Twilight events are detected with `twilightCalc` from `GeoLight`. Two custom SEA
 #                maxLight       = li),
 #   silent = TRUE
 # )
-# For most recent R versions!!
 twl <- TwGeos::findTwilights(
   tagdata   = lu,
-  threshold = 2,        
+  threshold = light_threshold,
   include   = lu$dtime,
   extend    = 0,
-  dark.min  = 15             # ignorar sombreados < 15 min
+  dark.min  = dark_min
 )
 twl <- TwGeos::export2GeoLight(twl)
 

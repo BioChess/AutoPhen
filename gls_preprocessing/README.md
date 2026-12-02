@@ -24,7 +24,7 @@ At the start of step 3 (section 2b) there are the parameters of the positions:
 | `k_sep`, `k_mar` | 0.95, 0.5 | Proportion of the total decrease of the latitude range around each equinox used to choose `tol`. A lower value gives a less restrictive `tol`, which keeps more of the real latitudinal movement: use a lower value for the equinox during which the species migrates |
 | `colony_offset_km` | 100 | Distance from the colony (km) of the positions on days with mostly dry nights |
 
-Calibration (step 1) and twilight cleaning (step 2) also have parameters at the start of each script (calibration method, light threshold).
+Calibration (step 1: light threshold, calibration method) and twilight detection (step 2: `light_threshold`, `dark_min`) also have parameters at the start of each script.
 
 ## Extra packages
 
