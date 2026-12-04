@@ -94,6 +94,16 @@ variants <- list(
   kde_95       = variant('Requested', 'KDE level (%)', 95, 90, '03',
                          list(kde_level = 95)),
 
+  # KDE level from 50% to 95% in steps of 5% (only dates; 75, 90 and 95 are
+  # the variants above and the main analysis). Shown in a separate figure.
+  kde_50       = variant('KDE gradient', 'KDE level (%)', 50, 90, '03', list(kde_level = 50)),
+  kde_55       = variant('KDE gradient', 'KDE level (%)', 55, 90, '03', list(kde_level = 55)),
+  kde_60       = variant('KDE gradient', 'KDE level (%)', 60, 90, '03', list(kde_level = 60)),
+  kde_65       = variant('KDE gradient', 'KDE level (%)', 65, 90, '03', list(kde_level = 65)),
+  kde_70       = variant('KDE gradient', 'KDE level (%)', 70, 90, '03', list(kde_level = 70)),
+  kde_80       = variant('KDE gradient', 'KDE level (%)', 80, 90, '03', list(kde_level = 80)),
+  kde_85       = variant('KDE gradient', 'KDE level (%)', 85, 90, '03', list(kde_level = 85)),
+
   bw_0.5       = variant('Requested', 'KDE bandwidth (x href)', 0.5, 1, '03',
                          list(adv = list(kde_bandwidth_mult = 0.5))),
   bw_1.5       = variant('Requested', 'KDE bandwidth (x href)', 1.5, 1, '03',

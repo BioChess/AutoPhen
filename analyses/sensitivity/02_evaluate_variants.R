@@ -36,6 +36,7 @@
 #         output/sensitivity/_results/sens_summary.csv
 #         output/sensitivity/_results/sens_dates.csv
 #         output/sensitivity/_results/other_analysts.csv (optional)
+#         output/sensitivity/_results/three_way_comparison.csv (optional)
 # =============================================================================
 
 pacman::p_load('tidyverse')
@@ -235,4 +236,49 @@ if (!is.null(other)) {
     }))
   write_csv(other_tab, file.path(res_dir, 'other_analysts.csv'))
   print(other_tab %>% filter(variant %in% c('Other analysts', 'default')), width = Inf)
+
+  # --- Three-way comparison: method, reference (author) and other analysts ---
+  # The author's supervised dates are treated as one more analyst. For each
+  # date, we check which of the three agree (within 3 days): the method agrees
+  # with both people, with one of them, with none while the two people agree
+  # (clear error of the method), or nobody agrees (ambiguous track).
+  ph_def <- read_csv(file.path(out_root, 'default', 'Phenology.csv'),
+                     show_col_types = FALSE, col_types = cols(ID = 'c'))
+  to_long <- function(d, who) {
+    d %>% filter(ID %in% common) %>%
+      pivot_longer(all_of(date_names), names_to = 'date', values_to = who)
+  }
+  tri <- to_long(main_dates(ph_def, suffix = '_KDE'), 'method') %>%
+    inner_join(to_long(ref_c, 'author'), by = c('ID', 'date')) %>%
+    inner_join(to_long(other_c, 'other'), by = c('ID', 'date')) %>%
+    filter(!is.na(author), !is.na(other)) %>%
+    mutate(m_a = !is.na(method) & abs(as.numeric(method - author)) <= 3,
+           m_o = !is.na(method) & abs(as.numeric(method - other)) <= 3,
+           a_o = abs(as.numeric(author - other)) <= 3,
+           case = case_when(m_a & m_o & a_o ~ 'All three agree',
+                            m_a & m_o        ~ 'Method agrees with both, people do not',
+                            m_a              ~ 'Method agrees with the author only',
+                            m_o              ~ 'Method agrees with the other analyst only',
+                            a_o              ~ 'People agree, method does not',
+                            TRUE             ~ 'Nobody agrees'))
+  three_way <- bind_rows(
+    tri %>% mutate(date = 'All dates'), tri) %>%
+    group_by(date) %>%
+    summarise(n_dates = n(),
+              method_author   = round(100 * mean(m_a), 1),
+              method_other    = round(100 * mean(m_o), 1),
+              author_other    = round(100 * mean(a_o), 1),
+              method_any      = round(100 * mean(m_a | m_o), 1),
+              all_three       = round(100 * mean(case == 'All three agree'), 1),
+              author_only     = round(100 * mean(case == 'Method agrees with the author only'), 1),
+              other_only      = round(100 * mean(case == 'Method agrees with the other analyst only'), 1),
+              both_not_people = round(100 * mean(case == 'Method agrees with both, people do not'), 1),
+              people_not_method = round(100 * mean(case == 'People agree, method does not'), 1),
+              nobody          = round(100 * mean(case == 'Nobody agrees'), 1),
+              .groups = 'drop') %>%
+    mutate(date = factor(date, levels = c('All dates', date_names))) %>%
+    arrange(date)
+  write_csv(three_way, file.path(res_dir, 'three_way_comparison.csv'))
+  cat('\nThree-way comparison (method, author, other analysts; % of dates within 3 days):\n')
+  print(three_way, width = Inf)
 }

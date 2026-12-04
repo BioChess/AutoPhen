@@ -6,9 +6,14 @@
 #   (1) One panel per parameter, with the values of each track: agreement of
 #       the classification (fig_sens_class) and mean error of the dates
 #       (fig_sens_dates). The value of the main analysis is in colour.
-#   (2) Summary of all tests (fig_sens_summary): mean paired difference with
-#       the main analysis (variant - default) and bootstrap 95% CI, for the
-#       agreement of the classification and for the dates within 3 days.
+#   (2) Summary of all tests (fig_sens_summary; Figure S6): mean paired
+#       difference with the main analysis (variant - default) and bootstrap
+#       95% CI, for the agreement of the classification and for the dates
+#       within 3 days. (A) parameters that users can adjust; (B) internal
+#       parameters of the method.
+#   (3) Dates within 3 days for KDE levels from 50% to 95% (fig_sens_kde;
+#       Figure S7), compared with the supervised reference and with the other
+#       analysts.
 #
 # Input:  output/sensitivity/_results/ (from 02_evaluate_variants.R)
 # Output: output/sensitivity/_results/fig_sens_*.png and .pdf
@@ -123,11 +128,19 @@ save_fig(p_dates, res_dir, 'fig_sens_dates', 17, 21)
 # 2. SUMMARY OF ALL TESTS ----
 # =============================================================================
 
+# Parameters that users can adjust to their data (section 1 of parameters.R,
+# and the treatment of the colony days, which depends on the data available).
+# The others are internal parameters of the method (list 'adv'), which we
+# recommend not to change.
+user_params <- c('Kmax', 'ncluster', 'Minimum segment duration (days)',
+                 'Equinox window (days)', 'KDE level (%)', 'Colony days')
+
 sum_long <- summ %>%
-  filter(variant != 'default') %>%
+  filter(variant != 'default', group != 'KDE gradient') %>%
   transmute(variant, group, parameter, value,
             d_class, d_class_low, d_class_high,
-            d_within3, d_within3_low, d_within3_high, step) %>%
+            d_within3, d_within3_low, d_within3_high, step,
+            panel = ifelse(parameter %in% user_params, 'user', 'internal')) %>%
   pivot_longer(c(d_class, d_within3), names_to = 'metric', values_to = 'diff') %>%
   mutate(low  = ifelse(metric == 'd_class', d_class_low, d_within3_low),
          high = ifelse(metric == 'd_class', d_class_high, d_within3_high),
@@ -137,29 +150,91 @@ sum_long <- summ %>%
                          d_class   = 'Agreement of the classification',
                          d_within3 = 'Dates within 3 days of the reference'),
          parameter = factor(short_param(parameter), levels = param_levels),
+         group = factor(group, levels = c('Requested', 'Additional')),
          label = short_value(value))
 
-p_sum <- ggplot(sum_long, aes(diff, label, colour = group)) +
-  geom_vline(xintercept = 0, colour = 'grey40', linewidth = 0.4) +
-  geom_errorbar(aes(xmin = low, xmax = high), width = 0, linewidth = 0.5,
-                orientation = 'y',
-                 na.rm = TRUE) +
-  geom_point(size = 1.6, na.rm = TRUE) +
-  # variants that only change the dates: the classification is the same
-  geom_text(data = filter(sum_long, is.na(diff)), aes(x = 0, label = 'not affected'),
-            colour = 'grey50', size = 2.4, hjust = 1.1) +
-  scale_colour_manual(values = c(Requested = col_default, Additional = col_dark),
-                      name = NULL) +
-  facet_grid(parameter ~ metric, scales = 'free', space = 'free_y',
-             switch = 'y', labeller = labeller(metric = label_wrap_gen(20))) +
-  labs(x = 'Difference with the main analysis\n(percentage points; mean and bootstrap 95% CI)',
-       y = NULL) +
-  theme_sens +
-  theme(strip.placement = 'outside',
-        strip.text.y.left = element_text(angle = 0, hjust = 1, face = 'plain'),
-        strip.background.y = element_blank(),
-        panel.grid.major.y = element_blank(),
-        panel.spacing.x = unit(0.6, 'cm'),
-        legend.position = 'bottom')
-save_fig(p_sum, res_dir, 'fig_sens_summary', 17, 22,
+sum_panel <- function(d, title) {
+  ggplot(d, aes(diff, label, colour = group)) +
+    geom_vline(xintercept = 0, colour = 'grey40', linewidth = 0.4) +
+    geom_errorbar(aes(xmin = low, xmax = high), width = 0, linewidth = 0.5,
+                  orientation = 'y', na.rm = TRUE) +
+    geom_point(size = 1.6, na.rm = TRUE) +
+    # variants that only change the dates: the classification is the same
+    geom_text(data = filter(d, is.na(diff)), aes(x = 0, label = 'not affected'),
+              colour = 'grey50', size = 2.4, hjust = 1.1) +
+    scale_colour_manual(values = c(Requested = col_default, Additional = col_dark),
+                        name = NULL, drop = FALSE) +
+    scale_x_continuous(limits = range(c(sum_long$low, sum_long$high), na.rm = TRUE)) +
+    # extra space, so the two-line names of one-value panels are not cut
+    scale_y_discrete(expand = expansion(add = 0.9)) +
+    facet_grid(parameter ~ metric, scales = 'free_y', space = 'free_y',
+               switch = 'y', labeller = labeller(metric = label_wrap_gen(20))) +
+    labs(title = title, x = NULL, y = NULL) +
+    theme_sens +
+    theme(strip.placement = 'outside',
+          strip.text.y.left = element_text(angle = 0, hjust = 1, face = 'plain'),
+          strip.background.y = element_blank(),
+          panel.grid.major.y = element_blank(),
+          panel.spacing.x = unit(0.6, 'cm'),
+          plot.title = element_text(size = rel(0.95), face = 'bold'),
+          legend.position = 'bottom')
+}
+p_user <- sum_panel(filter(sum_long, panel == 'user'),
+                    'Parameters that users can adjust to their data')
+p_int  <- sum_panel(filter(sum_long, panel == 'internal'),
+                    'Internal parameters of the method')
+n_user <- n_distinct(filter(sum_long, panel == 'user')$variant)
+n_int  <- n_distinct(filter(sum_long, panel == 'internal')$variant)
+p_sum <- (p_user / p_int) +
+  plot_layout(heights = c(n_user + 4, n_int + 4), guides = 'collect') +
+  plot_annotation(tag_levels = 'A',
+                  caption = 'Difference with the main analysis (percentage points; mean and bootstrap 95% CI)') &
+  theme(legend.position = 'bottom',
+        plot.caption = element_text(hjust = 0.5, size = rel(1)),
+        plot.tag = element_text(face = 'bold', colour = '#3b7d23', size = 14),
+        plot.tag.position = c(0.01, 0.985))
+save_fig(p_sum, res_dir, 'fig_sens_summary', 17, 24,
          paper_name = 'FigureS6_sensitivity_summary')
+
+
+# =============================================================================
+# 3. KDE LEVEL FROM 50% TO 95% ----
+# =============================================================================
+# Dates within 3 days of the supervised reference (author) and of the other
+# analysts, for each KDE level. The reference dates were obtained with a KDE
+# of 90%, so the comparison with the other analysts is the fairest one.
+
+kde_vars <- c(default = 90, kde_50 = 50, kde_55 = 55, kde_60 = 60, kde_65 = 65,
+              kde_70 = 70, kde_75 = 75, kde_80 = 80, kde_85 = 85, kde_95 = 95)
+other_file <- file.path(res_dir, 'other_analysts.csv')
+if (all(names(kde_vars) %in% summ$variant)) {
+  kde_ref <- summ %>% filter(variant %in% names(kde_vars)) %>%
+    transmute(kde = kde_vars[variant], within3 = dates_within3,
+              compared = 'Supervised reference (author, 122 tracks)')
+  kde_dat <- kde_ref
+  people <- NA
+  if (file.exists(other_file)) {
+    oth <- read_csv(other_file, show_col_types = FALSE)
+    kde_dat <- bind_rows(kde_dat, oth %>%
+      filter(variant %in% names(kde_vars), compared_with == 'Other analysts') %>%
+      transmute(kde = kde_vars[variant], within3,
+                compared = 'Other analysts (45 tracks)'))
+    people <- oth$within3[oth$variant == 'Other analysts']
+  }
+  p_kde <- ggplot(kde_dat, aes(kde, within3, colour = compared)) +
+    { if (!is.na(people)) geom_hline(yintercept = people, linetype = 'dashed',
+                                     colour = 'grey40', linewidth = 0.4) } +
+    { if (!is.na(people)) annotate('text', x = 50, y = people, vjust = -0.5, hjust = 0,
+                                   size = 2.6, colour = 'grey30',
+                                   label = 'Agreement between people') } +
+    geom_vline(xintercept = 90, colour = 'grey80', linewidth = 0.4) +
+    geom_line(linewidth = 0.6) + geom_point(size = 1.8) +
+    scale_colour_manual(values = c(col_main, col_dark), name = NULL) +
+    scale_x_continuous(breaks = seq(50, 95, 5)) +
+    labs(x = 'KDE level (%)', y = 'Dates within 3 days (%)') +
+    theme_paper() + theme(legend.position = 'bottom', legend.direction = 'vertical')
+  save_fig(p_kde, res_dir, 'fig_sens_kde', 12, 10,
+           paper_name = 'FigureS7_sensitivity_kde_level')
+} else {
+  cat('KDE gradient variants not run yet: no figure of the KDE level\n')
+}

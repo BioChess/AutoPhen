@@ -17,7 +17,8 @@ folder but are not uploaded to GitHub, because the files are large.
 | FigureS3_simulation_parameters | simulations/04_simulation_figures.R | |
 | FigureS4a-c_simulated_tracks_(short, medium, long) | simulations/04_simulation_figures.R | |
 | FigureS5a_simulation_ratios, FigureS5b_simulation_ratio_error | simulations/04_simulation_figures.R | |
-| FigureS6_sensitivity_summary | analyses/sensitivity/03_sensitivity_figures.R | |
+| FigureS6_sensitivity_summary | analyses/sensitivity/03_sensitivity_figures.R | (A) parameters users can adjust; (B) internal parameters |
+| FigureS7_sensitivity_kde_level | analyses/sensitivity/03_sensitivity_figures.R | Dates within 3 days for KDE levels 50-95% (needs the kde_* variants) |
 
 The figures use real tracks (Figures 1 and 4) that are not in the repository;
 they are created from the results of the full dataset.
