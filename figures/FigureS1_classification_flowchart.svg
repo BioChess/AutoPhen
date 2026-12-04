@@ -12,14 +12,14 @@
 <!-- seg -->
 <g id="node1" class="node">
 <title>seg</title>
-<path fill="#e6eff5" stroke="#2a6f97" stroke-width="1.2" d="M271.5,-677C271.5,-677 106.5,-677 106.5,-677 100.5,-677 94.5,-671 94.5,-665 94.5,-665 94.5,-653 94.5,-653 94.5,-647 100.5,-641 106.5,-641 106.5,-641 271.5,-641 271.5,-641 277.5,-641 283.5,-647 283.5,-653 283.5,-653 283.5,-665 283.5,-665 283.5,-671 277.5,-677 271.5,-677"/>
+<path fill="#dcf1d3" stroke="#3b7d23" stroke-width="1.2" d="M271.5,-677C271.5,-677 106.5,-677 106.5,-677 100.5,-677 94.5,-671 94.5,-665 94.5,-665 94.5,-653 94.5,-653 94.5,-647 100.5,-641 106.5,-641 106.5,-641 271.5,-641 271.5,-641 277.5,-641 283.5,-647 283.5,-653 283.5,-653 283.5,-665 283.5,-665 283.5,-671 277.5,-677 271.5,-677"/>
 <text text-anchor="middle" x="189" y="-662.2" font-family="Arial" font-size="11.00">Segments of the track (segclust2d)</text>
 <text text-anchor="middle" x="189" y="-650.2" font-family="Arial" font-size="11.00">metrics per segment (Table 1)</text>
 </g>
 <!-- c1 -->
 <g id="node2" class="node">
 <title>c1</title>
-<path fill="#ffffff" stroke="#2a6f97" stroke-width="1.2" d="M146,-616C146,-616 12,-616 12,-616 6,-616 0,-610 0,-604 0,-604 0,-585 0,-585 0,-579 6,-573 12,-573 12,-573 146,-573 146,-573 152,-573 158,-579 158,-585 158,-585 158,-604 158,-604 158,-610 152,-616 146,-616"/>
+<path fill="#ffffff" stroke="#3b7d23" stroke-width="1.2" d="M146,-616C146,-616 12,-616 12,-616 6,-616 0,-610 0,-604 0,-604 0,-585 0,-585 0,-579 6,-573 12,-573 12,-573 146,-573 146,-573 152,-573 158,-579 158,-585 158,-585 158,-604 158,-604 158,-610 152,-616 146,-616"/>
 <text text-anchor="start" x="16" y="-603.2" font-family="Arial" font-weight="bold" font-size="11.00">Clustering 1: movement</text>
 <text text-anchor="start" x="11" y="-592.2" font-family="Arial" font-size="11.00">core metrics + 1&#45;3 groups of</text>
 <text text-anchor="start" x="20" y="-581.2" font-family="Arial" font-size="11.00">additional metrics (k = 2)</text>
@@ -33,7 +33,7 @@
 <!-- c2 -->
 <g id="node3" class="node">
 <title>c2</title>
-<path fill="#ffffff" stroke="#2a6f97" stroke-width="1.2" d="M405,-616C405,-616 195,-616 195,-616 189,-616 183,-610 183,-604 183,-604 183,-585 183,-585 183,-579 189,-573 195,-573 195,-573 405,-573 405,-573 411,-573 417,-579 417,-585 417,-585 417,-604 417,-604 417,-610 411,-616 405,-616"/>
+<path fill="#ffffff" stroke="#3b7d23" stroke-width="1.2" d="M405,-616C405,-616 195,-616 195,-616 189,-616 183,-610 183,-604 183,-604 183,-585 183,-585 183,-579 189,-573 195,-573 195,-573 405,-573 405,-573 411,-573 417,-579 417,-585 417,-585 417,-604 417,-604 417,-610 411,-616 405,-616"/>
 <text text-anchor="start" x="242.5" y="-603.2" font-family="Arial" font-weight="bold" font-size="11.00">Clustering 2: distance</text>
 <text text-anchor="start" x="208.5" y="-592.2" font-family="Arial" font-size="11.00">mean NSCD of each segment (k = 2);</text>
 <text text-anchor="start" x="194" y="-581.2" font-family="Arial" font-size="11.00">NSCD limit from the segmentation of NSCD</text>
@@ -72,41 +72,41 @@
 <g id="node6" class="node">
 <title>comb</title>
 <path fill="#ffffff" stroke="transparent" stroke-width="1.2" d="M350.5,-487C350.5,-487 53.5,-487 53.5,-487 47.5,-487 41.5,-481 41.5,-475 41.5,-475 41.5,-375 41.5,-375 41.5,-369 47.5,-363 53.5,-363 53.5,-363 350.5,-363 350.5,-363 356.5,-363 362.5,-369 362.5,-375 362.5,-375 362.5,-475 362.5,-475 362.5,-481 356.5,-487 350.5,-487"/>
-<polygon fill="#e6eff5" stroke="transparent" points="43,-464 43,-486 117,-486 117,-464 43,-464"/>
-<polygon fill="none" stroke="#2a6f97" points="43,-464 43,-486 117,-486 117,-464 43,-464"/>
+<polygon fill="#dcf1d3" stroke="transparent" points="43,-464 43,-486 117,-486 117,-464 43,-464"/>
+<polygon fill="none" stroke="#3b7d23" points="43,-464 43,-486 117,-486 117,-464 43,-464"/>
 <text text-anchor="start" x="48" y="-473.2" font-family="Arial" font-weight="bold" font-size="11.00">Clustering 1</text>
-<polygon fill="#e6eff5" stroke="transparent" points="117,-464 117,-486 194,-486 194,-464 117,-464"/>
-<polygon fill="none" stroke="#2a6f97" points="117,-464 117,-486 194,-486 194,-464 117,-464"/>
+<polygon fill="#dcf1d3" stroke="transparent" points="117,-464 117,-486 194,-486 194,-464 117,-464"/>
+<polygon fill="none" stroke="#3b7d23" points="117,-464 117,-486 194,-486 194,-464 117,-464"/>
 <text text-anchor="start" x="123.5" y="-473.2" font-family="Arial" font-weight="bold" font-size="11.00">Clustering 2</text>
-<polygon fill="#e6eff5" stroke="transparent" points="194,-464 194,-486 362,-486 362,-464 194,-464"/>
-<polygon fill="none" stroke="#2a6f97" points="194,-464 194,-486 362,-486 362,-464 194,-464"/>
+<polygon fill="#dcf1d3" stroke="transparent" points="194,-464 194,-486 362,-486 362,-464 194,-464"/>
+<polygon fill="none" stroke="#3b7d23" points="194,-464 194,-486 362,-486 362,-464 194,-464"/>
 <text text-anchor="start" x="263" y="-473.2" font-family="Arial" font-weight="bold" font-size="11.00">Class</text>
-<polygon fill="none" stroke="#2a6f97" points="43,-442 43,-464 117,-464 117,-442 43,-442"/>
+<polygon fill="none" stroke="#3b7d23" points="43,-442 43,-464 117,-464 117,-442 43,-442"/>
 <text text-anchor="start" x="55.5" y="-450.2" font-family="Arial" font-size="11.00">Stationary</text>
-<polygon fill="none" stroke="#2a6f97" points="117,-442 117,-464 194,-464 194,-442 117,-442"/>
+<polygon fill="none" stroke="#3b7d23" points="117,-442 117,-464 194,-464 194,-442 117,-442"/>
 <text text-anchor="start" x="133.5" y="-450.2" font-family="Arial" font-size="11.00">Breeding</text>
-<polygon fill="none" stroke="#2a6f97" points="194,-442 194,-464 362,-464 362,-442 194,-442"/>
+<polygon fill="none" stroke="#3b7d23" points="194,-442 194,-464 362,-464 362,-442 194,-442"/>
 <text text-anchor="start" x="274" y="-450.2" font-family="Arial" font-size="11.00">B</text>
-<polygon fill="none" stroke="#2a6f97" points="43,-420 43,-442 117,-442 117,-420 43,-420"/>
+<polygon fill="none" stroke="#3b7d23" points="43,-420 43,-442 117,-442 117,-420 43,-420"/>
 <text text-anchor="start" x="55.5" y="-428.2" font-family="Arial" font-size="11.00">Stationary</text>
-<polygon fill="none" stroke="#2a6f97" points="117,-420 117,-442 194,-442 194,-420 117,-420"/>
+<polygon fill="none" stroke="#3b7d23" points="117,-420 117,-442 194,-442 194,-420 117,-420"/>
 <text text-anchor="start" x="122" y="-428.2" font-family="Arial" font-size="11.00">Non&#45;breeding</text>
-<polygon fill="none" stroke="#2a6f97" points="194,-420 194,-442 362,-442 362,-420 194,-420"/>
+<polygon fill="none" stroke="#3b7d23" points="194,-420 194,-442 362,-442 362,-420 194,-420"/>
 <text text-anchor="start" x="211.5" y="-428.2" font-family="Arial" font-size="11.00">W (mig if short and straight)</text>
-<polygon fill="none" stroke="#2a6f97" points="43,-398 43,-420 117,-420 117,-398 43,-398"/>
+<polygon fill="none" stroke="#3b7d23" points="43,-398 43,-420 117,-420 117,-398 43,-398"/>
 <text text-anchor="start" x="57" y="-406.2" font-family="Arial" font-size="11.00">Migratory</text>
-<polygon fill="none" stroke="#2a6f97" points="117,-398 117,-420 194,-420 194,-398 117,-398"/>
+<polygon fill="none" stroke="#3b7d23" points="117,-398 117,-420 194,-420 194,-398 117,-398"/>
 <text text-anchor="start" x="122" y="-406.2" font-family="Arial" font-size="11.00">Non&#45;breeding</text>
-<polygon fill="none" stroke="#2a6f97" points="194,-398 194,-420 362,-420 362,-398 194,-398"/>
+<polygon fill="none" stroke="#3b7d23" points="194,-398 194,-420 362,-420 362,-398 194,-398"/>
 <text text-anchor="start" x="269" y="-406.2" font-family="Arial" font-size="11.00">mig</text>
-<polygon fill="none" stroke="#2a6f97" points="43,-364 43,-398 117,-398 117,-364 43,-364"/>
+<polygon fill="none" stroke="#3b7d23" points="43,-364 43,-398 117,-398 117,-364 43,-364"/>
 <text text-anchor="start" x="57" y="-378.2" font-family="Arial" font-size="11.00">Migratory</text>
-<polygon fill="none" stroke="#2a6f97" points="117,-364 117,-398 194,-398 194,-364 117,-364"/>
+<polygon fill="none" stroke="#3b7d23" points="117,-364 117,-398 194,-398 194,-364 117,-364"/>
 <text text-anchor="start" x="133.5" y="-378.2" font-family="Arial" font-size="11.00">Breeding</text>
-<polygon fill="none" stroke="#2a6f97" points="194,-364 194,-398 362,-398 362,-364 194,-364"/>
+<polygon fill="none" stroke="#3b7d23" points="194,-364 194,-398 362,-398 362,-364 194,-364"/>
 <text text-anchor="start" x="202.5" y="-384.2" font-family="Arial" font-size="11.00">B if short, first segment, or near</text>
 <text text-anchor="start" x="199" y="-372.2" font-family="Arial" font-size="11.00">the colony and tortuous; else mig</text>
-<polygon fill="none" stroke="#2a6f97" points="41.5,-363 41.5,-487 362.5,-487 362.5,-363 41.5,-363"/>
+<polygon fill="none" stroke="#3b7d23" points="41.5,-363 41.5,-487 362.5,-487 362.5,-363 41.5,-363"/>
 </g>
 <!-- s1&#45;&gt;comb -->
 <g id="edge5" class="edge">
@@ -123,7 +123,7 @@
 <!-- agr -->
 <g id="node7" class="node">
 <title>agr</title>
-<path fill="#ffffff" stroke="#2a6f97" stroke-width="1.2" d="M298,-338C298,-338 106,-338 106,-338 100,-338 94,-332 94,-326 94,-326 94,-307 94,-307 94,-301 100,-295 106,-295 106,-295 298,-295 298,-295 304,-295 310,-301 310,-307 310,-307 310,-326 310,-326 310,-332 304,-338 298,-338"/>
+<path fill="#ffffff" stroke="#3b7d23" stroke-width="1.2" d="M298,-338C298,-338 106,-338 106,-338 100,-338 94,-332 94,-326 94,-326 94,-307 94,-307 94,-301 100,-295 106,-295 106,-295 298,-295 298,-295 304,-295 310,-301 310,-307 310,-307 310,-326 310,-326 310,-332 304,-338 298,-338"/>
 <text text-anchor="start" x="143.5" y="-325.2" font-family="Arial" font-weight="bold" font-size="11.00">Agreement score (0&#45;1)</text>
 <text text-anchor="start" x="105" y="-314.2" font-family="Arial" font-size="11.00">proportion of 4 criteria (ST, MVA, SI, SL)</text>
 <text text-anchor="start" x="107" y="-303.2" font-family="Arial" font-size="11.00">that agree with the class; 0 if impossible</text>
@@ -137,7 +137,7 @@
 <!-- best -->
 <g id="node8" class="node">
 <title>best</title>
-<path fill="#e6eff5" stroke="#2a6f97" stroke-width="1.2" d="M336.5,-270C336.5,-270 67.5,-270 67.5,-270 61.5,-270 55.5,-264 55.5,-258 55.5,-258 55.5,-239 55.5,-239 55.5,-233 61.5,-227 67.5,-227 67.5,-227 336.5,-227 336.5,-227 342.5,-227 348.5,-233 348.5,-239 348.5,-239 348.5,-258 348.5,-258 348.5,-264 342.5,-270 336.5,-270"/>
+<path fill="#dcf1d3" stroke="#3b7d23" stroke-width="1.2" d="M336.5,-270C336.5,-270 67.5,-270 67.5,-270 61.5,-270 55.5,-264 55.5,-258 55.5,-258 55.5,-239 55.5,-239 55.5,-233 61.5,-227 67.5,-227 67.5,-227 336.5,-227 336.5,-227 342.5,-227 348.5,-233 348.5,-239 348.5,-239 348.5,-258 348.5,-258 348.5,-264 342.5,-270 336.5,-270"/>
 <text text-anchor="start" x="66.5" y="-257.2" font-family="Arial" font-weight="bold" font-size="11.00">Repeat clustering 1 for each combination of metrics</text>
 <text text-anchor="start" x="129.5" y="-246.2" font-family="Arial" font-size="11.00">keep the classification with the</text>
 <text text-anchor="start" x="142" y="-235.2" font-family="Arial" font-size="11.00">highest mean agreement</text>
@@ -151,7 +151,7 @@
 <!-- corr -->
 <g id="node9" class="node">
 <title>corr</title>
-<path fill="#ffffff" stroke="#2a6f97" stroke-width="1.2" d="M332,-202C332,-202 72,-202 72,-202 66,-202 60,-196 60,-190 60,-190 60,-160 60,-160 60,-154 66,-148 72,-148 72,-148 332,-148 332,-148 338,-148 344,-154 344,-160 344,-160 344,-190 344,-190 344,-196 338,-202 332,-202"/>
+<path fill="#ffffff" stroke="#3b7d23" stroke-width="1.2" d="M332,-202C332,-202 72,-202 72,-202 66,-202 60,-196 60,-190 60,-190 60,-160 60,-160 60,-154 66,-148 72,-148 72,-148 332,-148 332,-148 338,-148 344,-154 344,-160 344,-160 344,-190 344,-190 344,-196 338,-202 332,-202"/>
 <text text-anchor="start" x="131.5" y="-189.2" font-family="Arial" font-weight="bold" font-size="11.00">Correction rules (Table S1)</text>
 <text text-anchor="start" x="71" y="-178.2" font-family="Arial" font-size="11.00">C1 equinox (GLS) · C2 B/W by distance · C3 mig as B</text>
 <text text-anchor="start" x="78.5" y="-167.2" font-family="Arial" font-size="11.00">C4 mig as W · C5 fast W · C6 B far from the colony</text>
@@ -166,7 +166,7 @@
 <!-- flag -->
 <g id="node10" class="node">
 <title>flag</title>
-<path fill="#ffffff" stroke="#2a6f97" stroke-width="1.2" d="M323,-104C323,-104 81,-104 81,-104 75,-104 69,-98 69,-92 69,-92 69,-73 69,-73 69,-67 75,-61 81,-61 81,-61 323,-61 323,-61 329,-61 335,-67 335,-73 335,-73 335,-92 335,-92 335,-98 329,-104 323,-104"/>
+<path fill="#ffffff" stroke="#3b7d23" stroke-width="1.2" d="M323,-104C323,-104 81,-104 81,-104 75,-104 69,-98 69,-92 69,-92 69,-73 69,-73 69,-67 75,-61 81,-61 81,-61 323,-61 323,-61 329,-61 335,-67 335,-73 335,-73 335,-92 335,-92 335,-98 329,-104 323,-104"/>
 <text text-anchor="start" x="105.5" y="-91.2" font-family="Arial" font-weight="bold" font-size="11.00">Segments flagged for review (Check)</text>
 <text text-anchor="start" x="107.5" y="-80.2" font-family="Arial" font-size="11.00">low agreement (&lt; 0.5) · corrected class</text>
 <text text-anchor="start" x="80" y="-69.2" font-family="Arial" font-size="11.00">change of stage at an equinox · direct B&#45;W change</text>
@@ -182,7 +182,7 @@
 <!-- out -->
 <g id="node11" class="node">
 <title>out</title>
-<path fill="#e6eff5" stroke="#2a6f97" stroke-width="1.2" d="M340,-36C340,-36 64,-36 64,-36 58,-36 52,-30 52,-24 52,-24 52,-12 52,-12 52,-6 58,0 64,0 64,0 340,0 340,0 346,0 352,-6 352,-12 352,-12 352,-24 352,-24 352,-30 346,-36 340,-36"/>
+<path fill="#dcf1d3" stroke="#3b7d23" stroke-width="1.2" d="M340,-36C340,-36 64,-36 64,-36 58,-36 52,-30 52,-24 52,-24 52,-12 52,-12 52,-6 58,0 64,0 64,0 340,0 340,0 346,0 352,-6 352,-12 352,-12 352,-24 352,-24 352,-30 346,-36 340,-36"/>
 <text text-anchor="middle" x="202" y="-21.2" font-family="Arial" font-size="11.00">Final classes: breeding (B), migration (mig), wintering (W)</text>
 <text text-anchor="middle" x="202" y="-9.2" font-family="Arial" font-size="11.00">→ supervised reclassification (optional) → KDE and dates</text>
 </g>

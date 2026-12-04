@@ -2,11 +2,11 @@
 // Render: dot -Tpdf figureS1_classification_flowchart.gv -o FigureS1_classification_flowchart.pdf
 digraph classification {
   graph [rankdir=TB, fontname="Arial", nodesep=0.35, ranksep=0.32, pad=0.15];
-  node  [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#2a6f97",
+  node  [shape=box, style="rounded,filled", fillcolor="#ffffff", color="#3b7d23",
          fontname="Arial", fontsize=11, penwidth=1.2, margin="0.15,0.07"];
   edge  [color="#555555", arrowsize=0.7, fontname="Arial", fontsize=9];
 
-  seg  [label="Segments of the track (segclust2d)\nmetrics per segment (Table 1)", fillcolor="#e6eff5"];
+  seg  [label="Segments of the track (segclust2d)\nmetrics per segment (Table 1)", fillcolor="#dcf1d3"];
 
   c1   [label=<<b>Clustering 1: movement</b><br/>core metrics + 1-3 groups of<br/>additional metrics (k = 2)>];
   c2   [label=<<b>Clustering 2: distance</b><br/>mean NSCD of each segment (k = 2);<br/>NSCD limit from the segmentation of NSCD>];
@@ -17,8 +17,8 @@ digraph classification {
   c1 -> s1; c2 -> s2;
 
   comb [shape=plain, label=<
-  <table border="1" cellborder="1" cellspacing="0" cellpadding="4" color="#2a6f97">
-    <tr><td bgcolor="#e6eff5"><b>Clustering 1</b></td><td bgcolor="#e6eff5"><b>Clustering 2</b></td><td bgcolor="#e6eff5"><b>Class</b></td></tr>
+  <table border="1" cellborder="1" cellspacing="0" cellpadding="4" color="#3b7d23">
+    <tr><td bgcolor="#dcf1d3"><b>Clustering 1</b></td><td bgcolor="#dcf1d3"><b>Clustering 2</b></td><td bgcolor="#dcf1d3"><b>Class</b></td></tr>
     <tr><td>Stationary</td><td>Breeding</td><td>B</td></tr>
     <tr><td>Stationary</td><td>Non-breeding</td><td>W (mig if short and straight)</td></tr>
     <tr><td>Migratory</td><td>Non-breeding</td><td>mig</td></tr>
@@ -29,7 +29,7 @@ digraph classification {
   agr  [label=<<b>Agreement score (0-1)</b><br/>proportion of 4 criteria (ST, MVA, SI, SL)<br/>that agree with the class; 0 if impossible>];
   comb -> agr;
 
-  best [label=<<b>Repeat clustering 1 for each combination of metrics</b><br/>keep the classification with the<br/>highest mean agreement>, fillcolor="#e6eff5"];
+  best [label=<<b>Repeat clustering 1 for each combination of metrics</b><br/>keep the classification with the<br/>highest mean agreement>, fillcolor="#dcf1d3"];
   agr -> best;
 
   corr [label=<<b>Correction rules (Table S1)</b><br/>C1 equinox (GLS) · C2 B/W by distance · C3 mig as B<br/>C4 mig as W · C5 fast W · C6 B far from the colony<br/>C7 impossible sequences>];
@@ -38,6 +38,6 @@ digraph classification {
   flag [label=<<b>Segments flagged for review (Check)</b><br/>low agreement (&lt; 0.5) · corrected class<br/>change of stage at an equinox · direct B-W change>];
   corr -> flag [label=" agreement\n recalculated"];
 
-  out  [label="Final classes: breeding (B), migration (mig), wintering (W)\n→ supervised reclassification (optional) → KDE and dates", fillcolor="#e6eff5"];
+  out  [label="Final classes: breeding (B), migration (mig), wintering (W)\n→ supervised reclassification (optional) → KDE and dates", fillcolor="#dcf1d3"];
   flag -> out;
 }
