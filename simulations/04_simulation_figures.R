@@ -47,7 +47,7 @@ for (d in c('short', 'medium', 'long')) {
     left_join(metadata %>% select(geo_trip, movement, error), by = 'geo_trip')
   save_fig(plot_sim_tracks(dat, title = distance_labels[[d]]), res_dir,
            paste0('fig_sim_examples_', d), 17, 19,
-           paper_name = paste0('FigureS3', c(short = 'a', medium = 'b', long = 'c')[[d]],
+           paper_name = paste0('FigureS4', c(short = 'a', medium = 'b', long = 'c')[[d]],
                                '_simulated_tracks_', d))
 }
 
@@ -111,7 +111,7 @@ g_par <- ggplot(pars_long, aes(distance, value, fill = distance)) +
   labs(x = NULL, y = NULL) +
   theme_sim
 save_fig(g_par, res_dir, 'fig_sim_parameters', 17, 20,
-         paper_name = 'FigureS2_simulation_parameters')
+         paper_name = 'FigureS3_simulation_parameters')
 
 
 # =============================================================================
