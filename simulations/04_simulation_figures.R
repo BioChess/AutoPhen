@@ -85,8 +85,8 @@ write_csv(pars, file.path(res_dir, 'sim_track_parameters.csv'))
 par_labels <- c(
   dist_km = 'Distance to the\nwintering area (km)',
   speed_out = 'Outward migration\nspeed (km/day)',
-  range_radius_km = 'Radius of stationary\nareas (km, 95%)',
-  breeding_range_km = 'Breeding-season\nrange (km, 95%)',
+  range_radius_km = 'Radius of stationary\nareas (km)',
+  breeding_range_km = 'Breeding-season\nrange (km)',
   tau_z_days = 'Position autocorrelation\ntau.z (days)',
   tau_v_hours = 'Velocity autocorrelation\ntau.v (hours)',
   out_days = 'Outward migration\n(days)',
