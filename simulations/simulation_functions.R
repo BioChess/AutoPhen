@@ -351,7 +351,7 @@ class_colours   <- c(Breeding = 'orange2', Migration = 'grey55', Wintering = 'st
 movement_labels <- c(base = 'Base', foraging = 'Foraging trips',
                      stopover = 'Stopover (5-15 days)', two_W = 'Two wintering areas')
 error_labels    <- c(none = 'No error (GPS-like)', gls = 'GLS-like error',
-                     gls_eq = 'GLS-like error,\nmigration at equinoxes')
+                     gls_eq = 'GLS-like error,\nequinox migration')
 distance_labels <- c(short = 'Short (800-2000 km)', medium = 'Medium (3000-5000 km)',
                      long = 'Long (6000-9000 km)')
 
@@ -377,8 +377,8 @@ plot_sim_tracks <- function(dat, title = NULL) {
   # Short labels of the panels, set in the data (the panels are narrow)
   mov_short <- c(base = 'Base', foraging = 'Foraging\ntrips',
                  stopover = 'Stopover\n(5-15 days)', two_W = 'Two\nwintering\nareas')
-  err_short <- c(none = 'No error', gls = 'GLS error',
-                 gls_eq = 'GLS error,\nequinox\nmigration')
+  err_short <- c(none = 'No error', gls = 'GLS-like\nerror',
+                 gls_eq = 'GLS-like\nerror,\nequinox\nmigration')
   dat <- dat %>%
     dplyr::mutate(movement = factor(mov_short[movement], levels = mov_short),
                   error = factor(err_short[error], levels = err_short),
