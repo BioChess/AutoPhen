@@ -12,9 +12,10 @@ folder but are not uploaded to GitHub, because the files are large.
 | Figure3_simulation_date_errors | simulations/04_simulation_figures.R | Error of the dates in the simulations |
 | Figure4_examples | analyses/figure4_examples.R | Needs scripts 01 and 03 with dataset <- 'full' |
 | Figure5_method_comparison | analyses/figure5_method_comparison.R | Needs analyses/baselines/01_run_baselines.R and 02_evaluate_baselines.R |
+| FigureS1_classification_flowchart | analyses/flowchart/figureS1_classification_flowchart.gv (Graphviz) | Flowchart of the segment classification |
 | FigureS2_shiny_app | – (screenshots assembled with Python/PIL) | Interactive reclassification app (02_Supervised_reclassification.R): A overview, B by segment, C by position, D results |
 | FigureS3_simulation_parameters | simulations/04_simulation_figures.R | |
-| FigureS3a-c_simulated_tracks_(short, medium, long) | simulations/04_simulation_figures.R | |
+| FigureS4a-c_simulated_tracks_(short, medium, long) | simulations/04_simulation_figures.R | |
 | FigureS5a_simulation_ratios, FigureS5b_simulation_ratio_error | simulations/04_simulation_figures.R | |
 | FigureS6_sensitivity_summary | analyses/sensitivity/03_sensitivity_figures.R | |
 | FigureS7_sensitivity_classification | analyses/sensitivity/03_sensitivity_figures.R | |
