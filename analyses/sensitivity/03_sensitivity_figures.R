@@ -185,14 +185,12 @@ p_int  <- sum_panel(filter(sum_long, panel == 'internal'),
                     'Internal parameters of the method')
 n_user <- n_distinct(filter(sum_long, panel == 'user')$variant)
 n_int  <- n_distinct(filter(sum_long, panel == 'internal')$variant)
-p_sum <- (p_user / p_int) +
-  plot_layout(heights = c(n_user + 4, n_int + 4), guides = 'collect') +
-  plot_annotation(tag_levels = 'A',
-                  caption = 'Difference with the main analysis (percentage points; mean and bootstrap 95% CI)') &
-  theme(legend.position = 'bottom',
-        plot.caption = element_text(hjust = 0.5, size = rel(1)),
-        plot.tag = element_text(face = 'bold', colour = '#3b7d23', size = 14),
-        plot.tag.position = c(0.01, 0.985))
+# One legend only (panel B has both groups); letters A and B are added
+# afterwards as green circles, as in the other figures
+p_sum <- (p_user + theme(legend.position = 'none')) / p_int +
+  plot_layout(heights = c(n_user + 4, n_int + 4)) +
+  plot_annotation(caption = 'Difference with the main analysis (percentage points; mean and bootstrap 95% CI)') &
+  theme(plot.caption = element_text(hjust = 0.5, size = rel(1)))
 save_fig(p_sum, res_dir, 'fig_sens_summary', 17, 24,
          paper_name = 'FigureS6_sensitivity_summary')
 
