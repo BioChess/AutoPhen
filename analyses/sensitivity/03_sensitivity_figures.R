@@ -35,7 +35,9 @@ param_short <- c(
   'Minimum segment duration (days)' = 'Minimum segment\nduration (days)',
   'Segmentation coordinates' = 'Segmentation\ncoordinates',
   'KDE bandwidth (x href)' = 'KDE bandwidth\n(x href)',
-  'Straightness and ang_vector threshold' = 'Straightness and\nang_vector threshold',
+  'Straightness and ang_vector threshold' = 'ST and MVA\nthresholds',
+  'Sinuosity threshold' = 'SI threshold',
+  'ang_vector of rule R5' = 'MVA threshold,\nmigratory + breeding',
   'Colony days radius (km)' = 'Colony days\nradius (km)',
   'Colony days random seed' = 'Colony days\nrandom seed',
   'Segmentation without clustering' = 'Segmentation\nwithout clustering',
@@ -105,16 +107,16 @@ panel_plot <- function(d, y, ylab, ytrans = 'identity', ybreaks = waiver()) {
 # Classification: only the parameters that change the classification
 p_class <- panel_plot(panel_data %>% filter(step == '01'),
                       'class_agreement', 'Agreement with the reference classification\n(proportion of positions per track)')
-save_fig(p_class, res_dir, 'fig_sens_class', 17, 17,
-         paper_name = 'FigureS7_sensitivity_classification')
+# (only in the repository, not in the paper)
+save_fig(p_class, res_dir, 'fig_sens_class', 17, 17)
 
 # Dates: all parameters
 p_dates <- panel_plot(panel_data, 'mean_abs_error',
                       'Mean absolute difference with the reference dates\n(days per track)',
                       ytrans = pseudo_log_trans(sigma = 1, base = 10),
                       ybreaks = c(0, 1, 2, 3, 5, 10, 20, 50, 100))
-save_fig(p_dates, res_dir, 'fig_sens_dates', 17, 21,
-         paper_name = 'FigureS8_sensitivity_dates')
+# (only in the repository, not in the paper)
+save_fig(p_dates, res_dir, 'fig_sens_dates', 17, 21)
 
 
 # =============================================================================

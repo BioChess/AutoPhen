@@ -18,8 +18,6 @@ folder but are not uploaded to GitHub, because the files are large.
 | FigureS4a-c_simulated_tracks_(short, medium, long) | simulations/04_simulation_figures.R | |
 | FigureS5a_simulation_ratios, FigureS5b_simulation_ratio_error | simulations/04_simulation_figures.R | |
 | FigureS6_sensitivity_summary | analyses/sensitivity/03_sensitivity_figures.R | |
-| FigureS7_sensitivity_classification | analyses/sensitivity/03_sensitivity_figures.R | |
-| FigureS8_sensitivity_dates | analyses/sensitivity/03_sensitivity_figures.R | |
 
 The figures use real tracks (Figures 1 and 4) that are not in the repository;
 they are created from the results of the full dataset.
