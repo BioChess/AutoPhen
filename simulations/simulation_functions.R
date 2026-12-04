@@ -374,9 +374,15 @@ theme_sim <- theme_paper()
 # dat: rows of sim_truth_positions.csv (+ movement and error), one track per
 # panel.
 plot_sim_tracks <- function(dat, title = NULL) {
+  # Short labels of the panels, set in the data (the panels are narrow)
+  mov_short <- c(base = 'Base', foraging = 'Foraging\ntrips',
+                 stopover = 'Stopover\n(5-15 days)', two_W = 'Two\nwintering\nareas')
+  err_short <- c(none = 'No error', gls = 'GLS error',
+                 gls_eq = 'GLS error,\nequinox\nmigration')
   dat <- dat %>%
-    label_scenarios() %>%
-    dplyr::mutate(Class = factor(class_labels[stage], levels = class_labels))
+    dplyr::mutate(movement = factor(mov_short[movement], levels = mov_short),
+                  error = factor(err_short[error], levels = err_short),
+                  Class = factor(class_labels[stage], levels = class_labels))
   ggplot2::ggplot(dat) +
     ggplot2::geom_path(ggplot2::aes(x_true_km, y_true_km), colour = 'grey20',
                        linewidth = 0.25, alpha = 0.7) +
@@ -391,15 +397,10 @@ plot_sim_tracks <- function(dat, title = NULL) {
     # axes in thousands of km, so the labels do not overlap
     ggplot2::scale_x_continuous(labels = function(x) x / 1000) +
     ggplot2::scale_y_continuous(labels = function(x) x / 1000) +
-    # Short strip labels (the panels can be narrow)
-    ggplot2::facet_grid(error ~ movement,
-                        labeller = ggplot2::labeller(
-                          movement = setNames(c('Base', 'Foraging\ntrips', 'Stopover\n(5-15 days)',
-                                                'Two\nwintering\nareas'), movement_labels),
-                          error = setNames(c('No error', 'GLS error', 'GLS error,\nequinox\nmigration'),
-                                           error_labels))) +
-    ggplot2::labs(title = title, x = 'x (1000 km)', y = 'y (1000 km)',
-                  caption = paste('Line: true track. Points: observed positions,',
-                                  'coloured by true class. Diamond: breeding site.')) +
+    # Short strip labels (the panels are narrow)
+    ggplot2::facet_grid(error ~ movement) +
+    # line: true track; points: observed positions; diamond: breeding site
+    # (explained in the figure caption)
+    ggplot2::labs(title = title, x = 'x (1000 km)', y = 'y (1000 km)') +
     theme_sim
 }
