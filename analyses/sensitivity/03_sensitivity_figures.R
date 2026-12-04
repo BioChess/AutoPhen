@@ -201,26 +201,23 @@ save_fig(p_sum, res_dir, 'fig_sens_summary', 17, 24,
 # 3. KDE LEVEL FROM 50% TO 95% ----
 # =============================================================================
 # Dates within 3 days of the supervised reference (author) and of the other
-# analysts, for each KDE level. The reference dates were obtained with a KDE
-# of 90%, so the comparison with the other analysts is the fairest one.
+# analysts, for each KDE level, on the same tracks. The other analysts did not
+# use this workflow, so they are the independent reference.
 
 kde_vars <- c(default = 90, kde_50 = 50, kde_55 = 55, kde_60 = 60, kde_65 = 65,
               kde_70 = 70, kde_75 = 75, kde_80 = 80, kde_85 = 85, kde_95 = 95)
 other_file <- file.path(res_dir, 'other_analysts.csv')
-if (all(names(kde_vars) %in% summ$variant)) {
-  kde_ref <- summ %>% filter(variant %in% names(kde_vars)) %>%
-    transmute(kde = kde_vars[variant], within3 = dates_within3,
-              compared = 'Supervised reference (author, 122 tracks)')
-  kde_dat <- kde_ref
-  people <- NA
-  if (file.exists(other_file)) {
-    oth <- read_csv(other_file, show_col_types = FALSE)
-    kde_dat <- bind_rows(kde_dat, oth %>%
-      filter(variant %in% names(kde_vars), compared_with == 'Other analysts') %>%
-      transmute(kde = kde_vars[variant], within3,
-                compared = 'Other analysts (45 tracks)'))
-    people <- oth$within3[oth$variant == 'Other analysts']
-  }
+if (all(names(kde_vars) %in% summ$variant) && file.exists(other_file)) {
+  # Both lines use the same tracks (those with dates of other analysts)
+  oth <- read_csv(other_file, show_col_types = FALSE)
+  n_oth <- oth$n_tracks[oth$variant == 'Other analysts']
+  kde_dat <- oth %>%
+    filter(variant %in% names(kde_vars)) %>%
+    transmute(kde = kde_vars[variant], within3,
+              compared = recode(compared_with,
+                                Reference = 'Supervised reference (author)',
+                                `Other analysts` = 'Other analysts'))
+  people <- oth$within3[oth$variant == 'Other analysts']
   p_kde <- ggplot(kde_dat, aes(kde, within3, colour = compared)) +
     { if (!is.na(people)) geom_hline(yintercept = people, linetype = 'dashed',
                                      colour = 'grey40', linewidth = 0.4) } +
@@ -229,12 +226,15 @@ if (all(names(kde_vars) %in% summ$variant)) {
                                    label = 'Agreement between people') } +
     geom_vline(xintercept = 90, colour = 'grey80', linewidth = 0.4) +
     geom_line(linewidth = 0.6) + geom_point(size = 1.8) +
-    scale_colour_manual(values = c(col_main, col_dark), name = NULL) +
+    scale_colour_manual(values = c(`Other analysts` = col_main,
+                                   `Supervised reference (author)` = col_dark),
+                        name = NULL) +
     scale_x_continuous(breaks = seq(50, 95, 5)) +
-    labs(x = 'KDE level (%)', y = 'Dates within 3 days (%)') +
+    labs(x = 'KDE level (%)', y = 'Dates within 3 days (%)',
+         caption = paste(n_oth, 'tracks with dates of other analysts')) +
     theme_paper() + theme(legend.position = 'bottom', legend.direction = 'vertical')
   save_fig(p_kde, res_dir, 'fig_sens_kde', 12, 10,
            paper_name = 'FigureS7_sensitivity_kde_level')
 } else {
-  cat('KDE gradient variants not run yet: no figure of the KDE level\n')
+  cat('KDE gradient variants or other analysts not available: no figure of the KDE level\n')
 }
