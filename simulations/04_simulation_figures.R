@@ -10,7 +10,7 @@
 #   fig_sim_date_errors          error of each date (estimated - true, days)
 #                                by scenario
 #   fig_sim_ratios               results of each track as a function of the
-#                                ratio of migration distance to breeding-season
+#                                ratio of migration distance to breeding-period
 #                                range and to observation error
 #
 # Input:  simulations/data/ (01_simulate_tracks.R)
@@ -56,7 +56,7 @@ for (d in c('short', 'medium', 'long')) {
 # 2. PARAMETERS OF THE SIMULATED TRACKS ----
 # =============================================================================
 # Real scales of the simulations: what each distance class means in km and
-# days, and the ratios of migration distance to breeding-season range and to
+# days, and the ratios of migration distance to breeding-period range and to
 # observation error
 
 eq_dist <- function(d, md) {
@@ -86,13 +86,13 @@ par_labels <- c(
   dist_km = 'Distance to the\nwintering area (km)',
   speed_out = 'Outward migration\nspeed (km/day)',
   range_radius_km = 'Radius of stationary\nareas (km)',
-  breeding_range_km = 'Breeding-season\nrange (km)',
+  breeding_range_km = 'Breeding-period\nrange (km)',
   tau_z_days = 'Position autocorrelation\ntau.z (days)',
   tau_v_hours = 'Velocity autocorrelation\ntau.v (hours)',
   out_days = 'Outward migration\n(days)',
   return_days = 'Return migration\n(days)',
   winter_days = 'Wintering period\n(days)',
-  ratio_range = 'Distance /\nbreeding-season range',
+  ratio_range = 'Distance /\nbreeding-period range',
   ratio_error = 'Distance /\nobservation error (GLS)')
 
 pars_long <- pars %>%
@@ -178,7 +178,7 @@ g_ratio <- (ratio_plot(res, 'ratio_range', NULL, 'date_error',
                        ytrans = pseudo_log_trans(sigma = 1, base = 10),
                        ybreaks = c(0, 1, 3, 10, 30, 100)) /
             ratio_plot(res, 'ratio_range',
-                       'Migration distance / breeding-season range (log scale)',
+                       'Migration distance / breeding-period range (log scale)',
                        'class_agreement', 'Positions correctly classified\n(proportion per track)')) +
   plot_layout(guides = 'collect') & theme(legend.position = 'bottom')
 save_fig(g_ratio, res_dir, 'fig_sim_ratios', 17, 15,
