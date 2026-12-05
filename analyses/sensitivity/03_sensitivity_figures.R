@@ -46,7 +46,8 @@ param_short <- c(
   'Colony days radius (km)' = 'Colony days\nradius (km)',
   'Colony days random seed' = 'Colony days\nrandom seed',
   'Segmentation without clustering' = 'Segmentation\nwithout clustering',
-  'Rule C6 (far breeding next to wintering)' = 'Rule C6')
+  'Rule C6 (far breeding next to wintering)' = 'Breeding far from\ncolony (rule C6)',
+  'Departure' = 'Departure date\ndefinition')
 short_param <- function(x) {
   x <- as.character(x)
   unname(ifelse(x %in% names(param_short), param_short[x], x))
@@ -166,7 +167,7 @@ sum_panel <- function(d, title) {
                         name = NULL, drop = FALSE) +
     scale_x_continuous(limits = range(c(sum_long$low, sum_long$high), na.rm = TRUE)) +
     # extra space, so the two-line names of one-value panels are not cut
-    scale_y_discrete(expand = expansion(add = 0.9)) +
+    scale_y_discrete(expand = expansion(add = 1.1)) +
     facet_grid(parameter ~ metric, scales = 'free_y', space = 'free_y',
                switch = 'y', labeller = labeller(metric = label_wrap_gen(20))) +
     labs(title = title, x = NULL, y = NULL) +
