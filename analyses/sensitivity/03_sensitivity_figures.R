@@ -164,6 +164,8 @@ sum_panel <- function(d, title) {
     geom_text(data = filter(d, is.na(diff)), aes(x = 0, label = 'not affected'),
               colour = 'grey50', size = 2.4, hjust = 1.1) +
     scale_colour_manual(values = c(Requested = col_default, Additional = col_dark),
+                        labels = c(Requested = 'Main tuning choices',
+                                   Additional = 'Additional tests'),
                         name = NULL, drop = FALSE) +
     scale_x_continuous(limits = range(c(sum_long$low, sum_long$high), na.rm = TRUE)) +
     # extra space, so the two-line names of one-value panels are not cut
