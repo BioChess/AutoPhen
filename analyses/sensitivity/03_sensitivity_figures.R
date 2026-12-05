@@ -178,6 +178,7 @@ sum_panel <- function(d, title) {
           panel.grid.major.y = element_blank(),
           panel.spacing.x = unit(0.6, 'cm'),
           plot.title = element_text(size = rel(0.95), face = 'bold'),
+          strip.clip = 'off',
           legend.position = 'bottom')
 }
 p_user <- sum_panel(filter(sum_long, panel == 'user'),
