@@ -4,8 +4,8 @@ Code to reproduce the analyses, tables and figures of the paper. All scripts
 are run from the project root (open `AutoPhen.Rproj`). The analyses start from the
 prepared full dataset (`data/All_positions.csv`, `data/All_metadata.csv` and
 the reference classification in `data/reference/`), which is not in the
-repository but in the data deposit (Zenodo; see the Data availability statement
-of the paper); the simulated tracks are created by `simulations/01_simulate_tracks.R`.
+repository but in Zenodo (<https://doi.org/10.5281/zenodo.24943933>; unzip it in the root of
+the repository, so that the files are in `data/`); the simulated tracks are created by `simulations/01_simulate_tracks.R`.
 
 | Folder / script | What it does | Output |
 |---|---|---|

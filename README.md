@@ -112,6 +112,15 @@ The folder `input/` contains positions of seven Cory's shearwater (*Calonectris 
 
 ---
 
+## Reproducing the results of the paper
+
+The full dataset of the paper (positions of the 166 seabird tracks, the reference classification and dates, and the positions used in the sensitivity analysis) is deposited in Zenodo: <https://doi.org/10.5281/zenodo.24943933>.
+
+1. Download the zip file from Zenodo and unzip it in the root of this repository, so that the files are in `data/`.
+2. Run the scripts of `analyses/` and `simulations/` (see `analyses/README.md`). All tables and figures of the paper and the Supporting Information are written to `output/` and `figures/`.
+
+---
+
 ## Input data format
 
 | File | Content |
@@ -142,7 +151,7 @@ The folder `gls_preprocessing/` shows how the example positions were obtained fr
 
 ## Citation
 
-If you use this workflow, please cite the paper (reference will be added on publication) and the Zenodo archive of the version you used.
+If you use this workflow, please cite the paper (reference will be added on publication) and the Zenodo archive of the version you used. The data of the paper can be cited as: <https://doi.org/10.5281/zenodo.24943933>.
 
 ---
 
