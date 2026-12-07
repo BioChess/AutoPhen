@@ -41,3 +41,6 @@ output/baselines/
 # Figures of the manuscript: PNG and PDF in GitHub, TIFF only on the computer (large files)
 figures/*.tif
 figures/*.tiff
+
+# Dataset for Zenodo (built by analyses/prepare_zenodo_dataset.R; uploaded to Zenodo, not to GitHub)
+output/zenodo/
