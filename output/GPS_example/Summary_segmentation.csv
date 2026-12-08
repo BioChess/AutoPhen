@@ -1,2 +1,2 @@
 Ring,Sp,Colony,ID,n_seg,n_cluster,Breed_class,n_seg_B,n_seg_mig,n_seg_W,Agreement_0,Agreement,Metrics,n_check,Direct_BW,run_time_s
-GX19241,ICHAUD,SanPedro,GX19241_2021,15,10,B-mig-W-W-W-W-mig-W-mig-W-mig-mig-mig-B-B,3,6,6,0.817,0.817,R2n_sd-straightness-sinuosity-ang_vector-mu.dist,3,FALSE,43
+GX19241_2021,ICHAUD,SanPedro,GX19241_2021,15,10,B-mig-W-W-W-W-mig-W-mig-W-mig-mig-mig-B-B,3,6,6,0.817,0.817,R2n_sd-straightness-sinuosity-ang_vector-mu.dist,3,FALSE,43
