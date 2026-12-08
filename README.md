@@ -45,6 +45,7 @@ AutoPhen/
 ├── 01_Segmentation_classification.R    Step 1: segmentation, clustering and classification
 ├── 02_Supervised_reclassification.R    Step 2 (optional): interactive reclassification
 ├── 03_Phenology_dates.R                Step 3: breeding/wintering areas and phenological dates
+├── 01-03_*.qmd                         Each step explained with one example track (Quarto)
 ├── functions/                          Functions used in steps 1-3
 ├── input/                              Example positions and metadata
 ├── output/                             Results
@@ -67,6 +68,8 @@ AutoPhen/
 | 3 | `03_Phenology_dates` | Breeding and wintering areas as 90% KDE and extraction of phenological dates | Outputs of step 1 or 2 | `output/Phenology.csv` |
 
 Steps 1 and 3 run for **all tracks** in a loop. If a track fails, the error is reported and the loop continues (failed tracks are saved in `output/Failed_tracks_*.csv`). Optionally, a map of each track is saved in `output/plots/`. The steps for one track are in the functions `classify_track()` and `phenology_track()`, commented step by step.
+
+Each step is also explained with one example track in a Quarto document (`01_Segmentation_classification.qmd`, `02_Supervised_reclassification.qmd` and `03_Phenology_dates.qmd`). The `.R` scripts run all tracks; the `.qmd` documents run the same functions, one by one, for one track, so they are the best place to start. Render them after running the scripts 01 with the example data (`dataset <- 'GLS'`).
 
 Functions:
 

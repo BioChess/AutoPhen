@@ -1,0 +1,136 @@
+---
+title: "Step 3. Phenological dates of one track"
+author: "Diego Vicente-Sastre"
+format:
+  html:
+    toc: true
+    embed-resources: true
+editor: visual
+date-modified: today
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## 1. Introduction
+
+This document explains **step 3 of AutoPhen with one track**: the delimitation of the breeding and wintering areas with kernel density estimation (KDE), and the arrival and departure dates. It runs, one by one, the same steps that the function `phenology_track()` runs for each track in the script `03_Phenology_dates.R`:
+
+1. Sequence of stages of the track (B1, mig1, W1, ..., mig2, B2).
+2. KDE of each breeding and wintering stage.
+3. Arrival and departure dates.
+4. Dates flagged for review.
+
+It uses the same track as `01_Segmentation_classification.qmd`, with the classification of step 1 (`output/Phenology_tracks.csv`, made by the script `01_Segmentation_classification.R` with the example data). To use the classification corrected in step 2, read `Phenology_tracks_corrected.csv` instead.
+
+## 2. Packages, functions and parameters
+
+```{r packages}
+if (!requireNamespace("pacman", quietly = TRUE)) install.packages("pacman")
+pacman::p_load('tidyverse', 'lubridate', 'readr', 'sf', 'adehabitatHR',
+               'track2KBA', 'ggplot2', 'rnaturalearth', 'rnaturalearthdata')
+
+source('functions/phenology_dates_functions.R')
+source('parameters.R')
+sf_use_s2(FALSE)
+
+data.frame(parameter = c('kde_level', 'KDE bandwidth', 'departure rule',
+                         'equinox positions excluded from the KDE'),
+           value = c(kde_level, adv$kde_bandwidth, adv$departure_rule,
+                     use_equinox))
+```
+
+## 3. Data of one track
+
+```{r data}
+metadata  <- read_csv('input/GLS_metadata_example.csv', show_col_types = FALSE) %>%
+  mutate(geo_trip = as.character(geo_trip))
+tracks.ph <- read_csv('output/Phenology_tracks.csv', show_col_types = FALSE) %>%
+  mutate(ID = as.character(ID))
+
+info     <- metadata[1, ]
+track.ph <- tracks.ph %>% filter(ID == info$geo_trip) %>% arrange(date)
+cat('Track', info$geo_trip, '-', nrow(track.ph), 'positions\n')
+table(track.ph$Breed2)
+```
+
+## 4. Sequence of stages
+
+First, very short stages (fewer than `lmin` positions) between two stages of the same class are joined to them (`check_phen()`), so a short excursion inside a wintering area is not a new stage. Then, each stage gets a name in order: breeding before migration (B1), post-breeding migration (mig1), each wintering area (W1, W2, ...), pre-breeding migration (mig2) and breeding after migration (B2). When a track has more than one wintering area, the longest one is the main wintering area.
+
+```{r stages}
+track.ph2 <- check_phen(track.ph, 'Breed2', min_length = lmin)
+track.ph2$Breed2 <- name_migrations(track.ph2$Breed2, track.ph2$date)
+track.ph2$Breed3 <- phen_periods(track.ph2$Breed2)
+
+track.ph2 %>%
+  mutate(day = as.Date(date)) %>%
+  group_by(Stage = Breed3) %>%
+  summarise(From = min(day), To = max(day), Positions = n()) %>%
+  arrange(From)
+```
+
+## 5. KDE and dates of each stage
+
+For each breeding and wintering stage, the area is the **90% KDE** of its positions (package `track2KBA`, bandwidth `href`). For GLS data, the positions within `eq_window_days` days of an equinox are not used to build the KDE, because of their large latitude errors (but they are still used to find the dates).
+
+The dates are defined as:
+
+- **Arrival**: first position inside the KDE.
+- **Departure**: first position outside the KDE after the **last** position inside it. With this definition, short trips outside the area before leaving (e.g., prospecting movements) do not give too early departure dates.
+
+```{r kde-dates}
+track_f <- formatFields(dataGroup = track.ph2, fieldID = 'ID',
+                        fieldDateTime = 'date', fieldLon = 'x', fieldLat = 'y')
+
+ph_seg.list  <- subset_to_kde(track_f, 'Breed3')
+results_list <- list()
+for (k in names(ph_seg.list)) {
+  KDE90_sf <- calculate_kde(ph_seg.list[[k]], stage = k, proj = 4326,
+                            level = kde_level,
+                            min_positions = adv$kde_min_positions,
+                            bandwidth = adv$kde_bandwidth,
+                            bandwidth_mult = adv$kde_bandwidth_mult,
+                            fallback_grid = adv$kde_fallback_grid,
+                            fallback_extent = adv$kde_fallback_extent,
+                            exclude_equinox = use_equinox)
+  phen_dates <- find_dates(ph_seg.list[[k]], KDE90_sf, proj = 4326, stage = k,
+                           departure = adv$departure_rule)
+  results_list[[k]] <- c(list(KDE90_sf = KDE90_sf), phen_dates)
+}
+
+data.frame(Stage = names(results_list),
+           Arrival = sapply(results_list, function(r) as.character(as.Date(r$arr_date))),
+           Departure = sapply(results_list, function(r) as.character(as.Date(r$dep_date))))
+```
+
+The breeding stage before migration (B1) only has a departure date, and the breeding stage after migration (B2) only has an arrival date.
+
+## 6. The same with `phenology_track()`, and dates to review
+
+The script `03_Phenology_dates.R` runs all these steps with one call to `phenology_track()` for each track and saves the dates of all tracks in `output/Phenology.csv`. This function also flags the dates to review (`Check`):
+
+- dates within an equinox window (`Dates_in_equinox`), because the latitude is uncertain;
+- breeding and wintering KDEs that overlap (`KDE_overlap`), because arrival and departure are poorly defined.
+
+```{r phenology-track}
+world <- rnaturalearth::ne_countries(scale = 'medium', returnclass = 'sf')
+res <- phenology_track(track.ph = track.ph, info = info,
+                       min_stage_length = lmin, kde_level = kde_level,
+                       adv = adv, use_equinox = use_equinox,
+                       world = world, make_plot = TRUE)
+
+res$dates %>%
+  dplyr::select(ID, Migrant, ends_with('_KDE'), Dates_in_equinox,
+                KDE_overlap, Check) %>%
+  t()
+```
+
+## 7. Map
+
+The map shows the KDEs of the breeding and wintering areas and the estimated dates.
+
+```{r map, fig.width = 7, fig.height = 8}
+res$map
+```

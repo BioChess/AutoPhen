@@ -1,0 +1,211 @@
+---
+title: "Step 1. Segmentation, clustering and classification of one track"
+author: "Diego Vicente-Sastre"
+format:
+  html:
+    toc: true
+    embed-resources: true
+editor: visual
+date-modified: today
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## 1. Introduction
+
+This document explains **step 1 of AutoPhen with one track** of the example data (a Cory's shearwater tracked with a GLS). It runs, one by one, the same steps that the function `classify_track()` runs for each track in the script `01_Segmentation_classification.R`:
+
+1. Projection of the positions and cleaning of the track.
+2. Segmentation and clustering of the track (`segclust2d`).
+3. Classification of the segments into Breeding (B), Migration (mig) and Wintering (W), with an agreement score.
+4. Correction rules and segments flagged for review.
+5. Class of each position.
+
+To analyse your own tracks, use the script `01_Segmentation_classification.R`, which runs all tracks in a loop. All the parameters are in `parameters.R`, and all the classification rules are described in `docs/Classification_rules.md` (and in Appendix S1 of the paper).
+
+## 2. Packages, functions and parameters
+
+```{r packages}
+if (!requireNamespace("pacman", quietly = TRUE)) install.packages("pacman")
+pacman::p_load('tidyverse', 'lubridate', 'readr', 'sf',
+               'adehabitatLT', 'adehabitatHR', 'segclust2d', 'trajr',
+               'recipes', 'furrr', 'units', 'ggplot2', 'patchwork')
+
+source('functions/segmentation_classification_functions.R')
+source('parameters.R')
+```
+
+The main user parameters are:
+
+```{r user-parameters}
+data.frame(parameter = c('data_type', 'Kmax', 'lmin', 'ncluster',
+                         'eq_window_days'),
+           value = c(data_type, Kmax, lmin,
+                     paste(range(ncluster), collapse = '-'), eq_window_days))
+```
+
+## 3. Data of one track
+
+Each track needs its positions (`geo_trip`, `Date_Time`, `lon`, `lat`) and one row of metadata with the colony coordinates (`Colony.lon`, `Colony.lat`). Here we use the first track of the GLS example.
+
+```{r data}
+metadata <- read_csv('input/GLS_metadata_example.csv', show_col_types = FALSE,
+                     col_types = cols(geo_trip = 'c'))
+tracks   <- read_csv('input/GLS_positions_example.csv', show_col_types = FALSE,
+                     col_types = cols(geo_trip = 'c'))
+
+info  <- metadata[1, ]
+track <- tracks %>% filter(geo_trip == info$geo_trip) %>% arrange(Date_Time)
+
+geo_trip <- info$geo_trip
+col.lon  <- info$Colony.lon
+col.lat  <- info$Colony.lat
+cat('Track', geo_trip, '-', info$Colony, '-', nrow(track), 'positions from',
+    format(min(track$Date_Time), '%Y-%m-%d'), 'to',
+    format(max(track$Date_Time), '%Y-%m-%d'), '\n')
+```
+
+## 4. Projection and cleaning of the track
+
+The positions are projected to an **azimuthal equidistant projection centred on the colony**, so the colony is at (0, 0), all distances are in km, and the net squared colony distance of each position is `R2n` = x² + y² (km²).
+
+```{r projection}
+proj_colony <- paste0('+proj=aeqd +lat_0=', col.lat, ' +lon_0=', col.lon,
+                      ' +units=km +datum=WGS84')
+xy_km <- sf::sf_project(from = sf::st_crs(4326), to = proj_colony,
+                        pts = as.matrix(track[, c('lon', 'lat')]))
+ltraj <- adehabitatLT::as.ltraj(xy = xy_km, date = track$Date_Time,
+                                id = geo_trip)
+track_df <- ltraj[[1]]
+pos <- match(track_df$date, track$Date_Time)
+track_df <- track_df %>%
+  mutate(lon = track$lon[pos], lat = track$lat[pos], R2n = x^2 + y^2)
+head(track_df[, c('date', 'lon', 'lat', 'x', 'y', 'dist', 'R2n')])
+```
+
+For GLS data, the equinox windows are the `eq_window_days` days before and after the first September and March equinoxes of the track. Then, the track is cleaned: positions that are almost repeated are removed (`clean_positions()`), and so are long runs of repeated positions, which `segclust2d` cannot segment (`remove_duplicates()`).
+
+```{r cleaning}
+next_date <- function(start, month_day) {
+  d <- as.Date(paste0(year(start), month_day))
+  if (d < as.Date(start)) d <- as.Date(paste0(year(start) + 1, month_day))
+  d
+}
+Sep_eq  <- next_date(track$Date_Time[1], '-09-21')
+Mar_eq  <- next_date(track$Date_Time[1], '-03-21')
+eq_days <- if (use_equinox) eq_window_days else NULL
+
+track_df2 <- clean_positions(data = track_df, dist_threshold = adv$max_step)
+track_df3 <- remove_duplicates(data = track_df2, equinox_days = eq_days,
+                               Sep_eq = Sep_eq, Mar_eq = Mar_eq,
+                               dup_threshold = adv$max_repeated,
+                               edge_positions = adv$edge_positions)
+cat(nrow(track_df), 'positions before cleaning,', nrow(track_df3), 'after\n')
+```
+
+## 5. Segmentation and clustering
+
+`segclust()` (package `segclust2d`) splits the track into segments with a homogeneous mean and variance of longitude and latitude (rescaled by the package), and groups similar segments into clusters. It tests up to `Kmax` segments of at least `lmin` positions and `ncluster` clusters, and selects the combination with the highest BIC.
+
+```{r segmentation}
+seg_vars <- if (identical(adv$seg_coords, 'km')) c('x', 'y') else c('lon', 'lat')
+mode_segclust <- segclust(track_df3,
+                          Kmax = Kmax, lmin = lmin, ncluster = ncluster,
+                          seg.var = seg_vars, order.var = 'x',
+                          diag.var = c('dx', 'dy', 'R2n', 'x', 'y', 'dist'),
+                          subsample = FALSE)
+bic_max <- BIC(mode_segclust) %>% filter(BIC == max(BIC))
+bic_max
+```
+
+```{r segmentation-plot, fig.width = 9, fig.height = 4}
+segmap(mode_segclust, coord.names = c('x', 'y'), interactive = FALSE) +
+  labs(title = paste(bic_max$nseg, 'segments and', bic_max$ncluster,
+                     'clusters'), x = 'x (km)', y = 'y (km)')
+```
+
+## 6. Classification of the segments
+
+`segment_class()` classifies each segment with a **double hierarchical clustering**:
+
+- First clustering, with trajectory metrics of each segment (straightness, sinuosity, mean vector of turning angles and mean step length, plus up to three additional metrics): Stationary or Migratory.
+- Second clustering, with the NSCD: Breeding (close to the colony) or Non-breeding.
+- Combination: Stationary + Breeding = **B**, Migratory + Non-breeding = **mig**, Stationary + Non-breeding = **W**.
+
+Each segment gets an **agreement score** (0-1): the proportion of four criteria, based on the core metrics, that agree with its class. The function repeats the classification with every combination of additional metrics and keeps the one with the highest mean agreement.
+
+```{r classification}
+add.metrics <- c(names(adv$paired_metrics), adv$extra_metrics)
+segments1 <- segment_class(mode_segclust = mode_segclust, option.by = 'seg',
+                           add.metrics = add.metrics,
+                           col.lon = col.lon, col.lat = col.lat,
+                           adv = adv, lmin = lmin, nseg = NULL)
+cat('Metrics of the best combination:', paste(segments1$metrics, collapse = ', '),
+    '\nMean agreement:', round(mean(segments1$df_clust$Agreement, na.rm = TRUE), 2), '\n')
+```
+
+## 7. Correction rules and segments to review
+
+Then, `equinox_interference()` marks the segments that change stage within an equinox window, and `segment_correction()` applies the correction rules (e.g., a breeding segment far from the colony, or a false migration caused by the latitude error at an equinox). Finally, `flag_segments()` flags for review (`Check`) the segments with a low agreement, with a class changed by the rules, with a change of stage within an equinox window, or with breeding next to wintering without migration.
+
+```{r correction}
+segments2 <- equinox_interference(df_seg = segments1$df_clust,
+                                  track = track_df3, Sep_eq, Mar_eq,
+                                  equinox_days = eq_days)
+segments3 <- segment_correction(df_seg = segments2, adv = adv) %>%
+  flag_segments(adv = adv)
+
+segments3 %>%
+  mutate(across(c(f_day, l_day), as.Date),
+         Agreement = round(Agreement, 2)) %>%
+  dplyr::select(Start = f_day, End = l_day, Class_before_rules = Breed_0,
+                Class = Breed, Agreement, Equinox = Eq, Check, Check_reason)
+```
+
+`Class_before_rules` is the class of the double clustering and `Class` the final class. The flagged segments are the ones to review with the supervised tool (step 2, `02_Supervised_reclassification.qmd`).
+
+## 8. Class of each position
+
+Each position takes the class of its segment. Migration before the wintering area is `mig1` (post-breeding) and migration after it is `mig2` (pre-breeding).
+
+```{r positions, fig.width = 9, fig.height = 5}
+track_df5 <- seg_augment(mode_segclust, NULL) %>%
+  mutate(Breed = segments3$Breed[findInterval(row_number(), segments3$begin)]) %>%
+  distinct() %>%
+  add_column(ID = geo_trip, .before = 1) %>%
+  mutate(Breed2 = case_when(
+    Breed == 'mig' & cumsum(replace_na(Breed == 'W', FALSE)) > 0 &
+      rev(cumsum(rev(replace_na(Breed == 'W', FALSE)))) == 0 ~ 'mig2',
+    Breed == 'mig' & rev(cumsum(rev(replace_na(Breed == 'W', FALSE)))) > 0 ~ 'mig1',
+    TRUE ~ Breed))
+
+table(track_df5$Breed2)
+
+ggplot(track_df5, aes(lon, lat)) +
+  geom_path(colour = 'grey60') +
+  geom_point(aes(colour = Breed2), size = 2) +
+  annotate('point', x = col.lon, y = col.lat, shape = 23, size = 4,
+           fill = 'purple') +
+  scale_colour_manual(values = c(B = 'orange', mig1 = 'black', mig2 = 'grey40',
+                                 W = 'steelblue'), name = 'Stage') +
+  coord_sf(crs = 4326) +
+  labs(x = 'Longitude', y = 'Latitude') +
+  theme_bw()
+```
+
+## 9. The same with `classify_track()`
+
+The script `01_Segmentation_classification.R` runs all these steps with one call to `classify_track()` for each track, and saves the results of all tracks in `output/` (`Phenology_tracks.csv`, `Segmentation_results.csv` and `Summary_segmentation.csv`). The result is the same as above:
+
+```{r classify-track}
+res <- classify_track(track = track, info = info,
+                      Kmax = Kmax, lmin = lmin, ncluster = ncluster,
+                      eq_window_days = eq_window_days, adv = adv,
+                      use_equinox = use_equinox, make_plots = FALSE)
+identical(res$segments$Breed, segments3$Breed)
+res$summary
+```
+
+The next step is the optional supervised review of the flagged segments (`02_Supervised_reclassification.qmd`), and then the phenological dates (`03_Phenology_dates.qmd`).

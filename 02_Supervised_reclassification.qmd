@@ -1,0 +1,79 @@
+---
+title: "Step 2. Supervised reclassification (optional)"
+author: "Diego Vicente-Sastre"
+format:
+  html:
+    toc: true
+    embed-resources: true
+editor: visual
+date-modified: today
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## 1. Introduction
+
+Step 2 of AutoPhen is **optional**. It is an interactive tool (`shiny` and `leaflet`) to review the classification of step 1 and correct it where needed, before the phenological dates are calculated (step 3). All the results of the paper come from the fully automated output, without this step.
+
+The tool is an app, so it cannot run inside this document. This document explains which segments to review, how to open the app and how to use it. The app is in the script `02_Supervised_reclassification.R`.
+
+## 2. Which segments to review
+
+Step 1 flags the segments that should be reviewed (`Check`), and gives the reason (`Check_reason`):
+
+| Reason | Meaning |
+|---|---|
+| `low agreement` | Agreement score lower than `adv$check_score` (0.5): few of the four criteria agree with the class of the segment |
+| `corrected` | The class was changed by the correction rules |
+| `equinox` | Change of stage within an equinox window (GLS only), where latitude is uncertain |
+| `direct B-W` | Breeding next to wintering, without migration between them |
+
+In our simulations, the flagged segments included most of the misclassified segments, so reviewing only these segments is usually enough (see Table S4 of the paper). The flagged segments of the example tracks are:
+
+```{r flagged}
+if (!requireNamespace("pacman", quietly = TRUE)) install.packages("pacman")
+pacman::p_load('tidyverse', 'readr')
+
+segs <- read_csv('output/Segmentation_results.csv', show_col_types = FALSE,
+                 col_types = cols(ID = col_character()))
+
+segs %>%
+  group_by(ID) %>%
+  summarise(Segments = n(), Flagged = sum(Check == 'Check'))
+
+segs %>%
+  filter(Check == 'Check') %>%
+  mutate(across(c(f_day, l_day), as.Date), Agreement = round(Agreement, 2)) %>%
+  dplyr::select(ID, Start = f_day, End = l_day, Class = Breed, Agreement,
+                Check_reason)
+```
+
+The dates of step 3 are also flagged when they fall within an equinox window or when the breeding and wintering areas overlap (see `03_Phenology_dates.qmd`).
+
+## 3. Open the app
+
+Run the script `02_Supervised_reclassification.R` (e.g., with the *Run App* button of RStudio, or with `source()`). The app opens in a new window or in the browser:
+
+```{r open-app, eval = FALSE}
+source('02_Supervised_reclassification.R')
+```
+
+## 4. Use the app
+
+1. **Data.** Write the paths of the two files of step 1 (by default, `output/Phenology_tracks.csv` and `output/Segmentation_results.csv`; for the full dataset, `output/full/...`) and click *Load data*.
+2. **Individual.** Select one track (`ID`) and click *Load individual*.
+3. **Overview** tab. Two maps of the track: the clusters of the segmentation, and the phenological stage of each position (breeding, post-breeding migration, wintering, pre-breeding migration).
+4. **Reclassif. by segment** tab. Click on a position of the map to select its segment, choose the new stage and click *Update segment*. The table shows the segments with their agreement score and the reason of the flag (`Check_reason`), so the flagged segments are easy to find.
+5. **Reclassif. by position** tab. The same, but for single positions (e.g., a few positions at the start of a migration).
+6. **Save.** Click *Save current individual* after reviewing each track, and *Save all and export CSV* at the end.
+
+The app saves two files in the same folder as the input files:
+
+- `Phenology_tracks_corrected.csv` (one row per position, with the corrected stage), and
+- `Segmentation_results_corrected.csv` (one row per segment).
+
+## 5. Next step
+
+To calculate the dates with the corrected classification, set `use_corrected <- TRUE` in the script `03_Phenology_dates.R`. Otherwise, step 3 uses the automated classification of step 1 (`Phenology_tracks.csv`).
