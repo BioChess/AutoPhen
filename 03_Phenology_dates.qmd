@@ -17,10 +17,10 @@ execute:
 
 This document explains **step 3 of AutoPhen with one track**: the delimitation of the breeding and wintering areas with kernel density estimation (KDE), and the arrival and departure dates. It runs, one by one, the same steps that the function `phenology_track()` runs for each track in the script `03_Phenology_dates.R`:
 
-1. Sequence of stages of the track (B1, mig1, W1, ..., mig2, B2).
-2. KDE of each breeding and wintering stage.
-3. Arrival and departure dates.
-4. Dates flagged for review.
+1.  Sequence of stages of the track (B1, mig1, W1, ..., mig2, B2).
+2.  KDE of each breeding and wintering stage.
+3.  Arrival and departure dates.
+4.  Dates flagged for review.
 
 It uses the same track as `01_Segmentation_classification.qmd`, with the classification of step 1 (`output/Phenology_tracks.csv`, made by the script `01_Segmentation_classification.R` with the example data). To use the classification corrected in step 2, read `Phenology_tracks_corrected.csv` instead.
 

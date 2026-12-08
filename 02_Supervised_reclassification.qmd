@@ -24,7 +24,7 @@ The tool is an app, so it cannot run inside this document. This document explain
 Step 1 flags the segments that should be reviewed (`Check`), and gives the reason (`Check_reason`):
 
 | Reason | Meaning |
-|---|---|
+|----|----|
 | `low agreement` | Agreement score lower than `adv$check_score` (0.5): few of the four criteria agree with the class of the segment |
 | `corrected` | The class was changed by the correction rules |
 | `equinox` | Change of stage within an equinox window (GLS only), where latitude is uncertain |
@@ -62,12 +62,12 @@ source('02_Supervised_reclassification.R')
 
 ## 4. Use the app
 
-1. **Data.** Write the paths of the two files of step 1 (by default, `output/Phenology_tracks.csv` and `output/Segmentation_results.csv`; for the full dataset, `output/full/...`) and click *Load data*.
-2. **Individual.** Select one track (`ID`) and click *Load individual*.
-3. **Overview** tab. Two maps of the track: the clusters of the segmentation, and the phenological stage of each position (breeding, post-breeding migration, wintering, pre-breeding migration).
-4. **Reclassif. by segment** tab. Click on a position of the map to select its segment, choose the new stage and click *Update segment*. The table shows the segments with their agreement score and the reason of the flag (`Check_reason`), so the flagged segments are easy to find.
-5. **Reclassif. by position** tab. The same, but for single positions (e.g., a few positions at the start of a migration).
-6. **Save.** Click *Save current individual* after reviewing each track, and *Save all and export CSV* at the end.
+1.  **Data.** Write the paths of the two files of step 1 (by default, `output/Phenology_tracks.csv` and `output/Segmentation_results.csv`; for the full dataset, `output/full/...`) and click *Load data*.
+2.  **Individual.** Select one track (`ID`) and click *Load individual*.
+3.  **Overview** tab. Two maps of the track: the clusters of the segmentation, and the phenological stage of each position (breeding, post-breeding migration, wintering, pre-breeding migration).
+4.  **Reclassif. by segment** tab. Click on a position of the map to select its segment, choose the new stage and click *Update segment*. The table shows the segments with their agreement score and the reason of the flag (`Check_reason`), so the flagged segments are easy to find.
+5.  **Reclassif. by position** tab. The same, but for single positions (e.g., a few positions at the start of a migration).
+6.  **Save.** Click *Save current individual* after reviewing each track, and *Save all and export CSV* at the end.
 
 The app saves two files in the same folder as the input files:
 

@@ -17,11 +17,11 @@ execute:
 
 This document explains **step 1 of AutoPhen with one track** of the example data (a Cory's shearwater tracked with a GLS). It runs, one by one, the same steps that the function `classify_track()` runs for each track in the script `01_Segmentation_classification.R`:
 
-1. Projection of the positions and cleaning of the track.
-2. Segmentation and clustering of the track (`segclust2d`).
-3. Classification of the segments into Breeding (B), Migration (mig) and Wintering (W), with an agreement score.
-4. Correction rules and segments flagged for review.
-5. Class of each position.
+1.  Projection of the positions and cleaning of the track.
+2.  Segmentation and clustering of the track (`segclust2d`).
+3.  Classification of the segments into Breeding (B), Migration (mig) and Wintering (W), with an agreement score.
+4.  Correction rules and segments flagged for review.
+5.  Class of each position.
 
 To analyse your own tracks, use the script `01_Segmentation_classification.R`, which runs all tracks in a loop. All the parameters are in `parameters.R`, and all the classification rules are described in `docs/Classification_rules.md` (and in Appendix S1 of the paper).
 
