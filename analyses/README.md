@@ -14,8 +14,8 @@ the repository, so that the files are in `data/`); the simulated tracks are crea
 | `baselines/` | Comparison with other methods: segclust2d with a simple rule, migrateR and a hidden Markov model (see its README) | `output/baselines/` |
 | `figure1_colony_distance.R` | Panel of the distance to the colony of Figure 1 | `figures/` |
 | `figure2_simulated_examples.R` | Figure 2: examples of simulated tracks | `figures/` |
-| `figure4_examples.R` | Figure 4: one example track of each species | `figures/` |
-| `figure5_method_comparison.R` | Figure 5: comparison with simpler methods (from `baselines/02_evaluate_baselines.R`) | `figures/` |
-| `main_tables.R` | Tables 2-4 of the main text (simulations with GLS-like error and real tracks) | `output/tables/` |
+| `figure4_method_comparison.R` | Figure 4: comparison with simpler methods (from `baselines/02_evaluate_baselines.R`) | `figures/` |
+| `figure5_examples.R` | Figure 5: one example track of each species | `figures/` |
+| `main_tables.R` | Tables 2-3 of the main text and Table S3 (simulations with GLS-like error and real tracks) | `output/tables/` |
 
 The final figures of the paper are saved in `figures/` (see its README).

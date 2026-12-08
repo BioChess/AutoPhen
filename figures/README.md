@@ -10,8 +10,8 @@ folder but are not uploaded to GitHub, because the files are large.
 | Figure1_panel_colony_distance | analyses/figure1_colony_distance.R | Panel of Figure 1; the rest of the figure is assembled in PowerPoint |
 | Figure2_simulated_examples | analyses/figure2_simulated_examples.R | Needs simulations/02_run_workflow.R |
 | Figure3_simulation_date_errors | simulations/04_simulation_figures.R | Error of the dates in the simulations |
-| Figure4_examples | analyses/figure4_examples.R | Needs scripts 01 and 03 with dataset <- 'full' |
-| Figure5_method_comparison | analyses/figure5_method_comparison.R | Needs analyses/baselines/01_run_baselines.R and 02_evaluate_baselines.R |
+| Figure4_method_comparison | analyses/figure4_method_comparison.R | Needs analyses/baselines/01_run_baselines.R and 02_evaluate_baselines.R |
+| Figure5_examples | analyses/figure5_examples.R | Needs scripts 01 and 03 with dataset <- 'full' |
 | FigureS1_classification_flowchart | analyses/flowchart/figureS1_classification_flowchart.gv (Graphviz) | Flowchart of the segment classification |
 | FigureS2_shiny_app | – (screenshots assembled with Python/PIL) | Interactive reclassification app (02_Supervised_reclassification.R): A overview, B by segment, C by position, D results |
 | FigureS3_simulation_parameters | simulations/04_simulation_figures.R | |

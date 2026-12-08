@@ -1,17 +1,17 @@
 # =============================================================================
-# TABLES 2-4 OF THE PAPER
+# TABLES 2-3 OF THE PAPER AND TABLE S3
 # =============================================================================
 # Author: Diego Vicente-Sastre
-# Description: Tables of the main text, from the outputs of the workflow.
-#   Table 2  Error of the dates in the simulations, per type of observation
+# Description: Tables of the paper, from the outputs of the workflow.
+#   Table S3 Error of the dates in the simulations, per type of observation
 #            error, distance class and date: dates not estimated, bias
 #            (median signed error), median absolute error, and percentage of
 #            dates within 1, 3 and 7 days.
-#   Table 3  Additional trajectory metrics used in the first clustering
+#   Table 2  Additional trajectory metrics used in the first clustering
 #            (besides the core metrics), per distance class of the simulations
 #            (GLS-like error) and per species (real tracks). Only metrics used
 #            in at least 5% of the tracks of some group are shown.
-#   Table 4  Segmentation and classification per distance class of the
+#   Table 3  Segmentation and classification per distance class of the
 #            simulations (GLS-like error) and per species: segments, clusters,
 #            segments of each class, agreement, and flagged segments.
 #   Simulations: tracks with GLS-like error and no migration at an equinox
@@ -22,9 +22,9 @@
 #         output/full/Summary_segmentation.csv,
 #         output/full/Segmentation_results.csv (01 with dataset <- 'full')
 #         data/All_metadata.csv (species names)
-# Output: output/tables/Table2_simulation_dates.csv
-#         output/tables/Table3_extra_metrics.csv
-#         output/tables/Table4_segments.csv
+# Output: output/tables/TableS3_simulation_dates.csv
+#         output/tables/Table2_extra_metrics.csv
+#         output/tables/Table3_segments.csv
 # =============================================================================
 
 pacman::p_load('tidyverse')
@@ -43,7 +43,7 @@ msd <- function(x, d = 1) {
 }
 
 # Groups of the tables: distance classes of the simulations, then species
-# (in the order of Figure 4)
+# (in the order of Figure 5)
 sp_order <- c('CALBOR', 'CALDIO', 'CALEDW', 'PUFPUF', 'PUFMAU', 'HYDCAS', 'HYDJAB')
 md <- read_csv(file.path('data', 'All_metadata.csv'), show_col_types = FALSE) %>%
   distinct(Sp, Common_name)
@@ -119,7 +119,7 @@ tab2 <- read_csv(file.path(sim_res, 'sim_per_track.csv'),
   select(`Observation error`, Distance, Date, `Not estimated`:pct7) %>%
   rename_with(~ c('\u2264 1 day (%)', '\u2264 3 days (%)', '\u2264 7 days (%)'),
               c(pct1, pct3, pct7))
-write_csv(tab2, file.path(out_dir, 'Table2_simulation_dates.csv'))
+write_csv(tab2, file.path(out_dir, 'TableS3_simulation_dates.csv'))
 
 
 # =============================================================================
@@ -170,7 +170,7 @@ keep <- names(tab3)[sapply(tab3, function(x) is.character(x) &&
                              !all(is.na(pct_of(x))) && max(pct_of(x), na.rm = TRUE) >= 5)]
 tab3 <- tab3 %>% select(group, N, all_of(keep)) %>%
   rename(`Distance class / species` = group)
-write_csv(tab3, file.path(out_dir, 'Table3_extra_metrics.csv'))
+write_csv(tab3, file.path(out_dir, 'Table2_extra_metrics.csv'))
 
 
 # =============================================================================
@@ -205,6 +205,6 @@ tab4 <- summ_all %>%
             `Flagged by equinox (%)` = msd(eq_pct),
             `Flagged by low agreement (%)` = msd(low_pct),
             .groups = 'drop')
-write_csv(tab4, file.path(out_dir, 'Table4_segments.csv'))
+write_csv(tab4, file.path(out_dir, 'Table3_segments.csv'))
 
 cat('Tables saved in', out_dir, '\n')

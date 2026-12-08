@@ -1,15 +1,15 @@
 # =============================================================================
-# FIGURE 4: EXAMPLES OF THE PHENOLOGICAL DATES OF EACH SPECIES
+# FIGURE 5: EXAMPLES OF THE PHENOLOGICAL DATES OF EACH SPECIES
 # =============================================================================
 # Author: Diego Vicente-Sastre
 # Description: Map of one example track of each species with the KDE of each
 #   stage (90%) and the phenological dates, from the results of the full
 #   dataset (output/full, scripts 01 and 03 with dataset <- 'full').
 #   Two versions of the figure (PNG 300 dpi and PDF):
-#     Figure4_examples_common  all maps with the same extent (bounding box of
+#     Figure5_examples_common  all maps with the same extent (bounding box of
 #                              all tracks), so the distance and direction of
 #                              the migrations can be compared between panels
-#     Figure4_examples         each map with the extent of its track
+#     Figure5_examples         each map with the extent of its track
 #   Each panel is also saved as a separate PNG (300 dpi), in case the figure
 #   is assembled by hand.
 # Input:  output/full/Phenology_tracks.csv, data/All_metadata.csv
@@ -161,8 +161,8 @@ legend_panel <- ggplot(legend_df, aes(x, y)) +
 panels_c <- suppressMessages(lapply(seq_len(nrow(examples)), function(i)
   make_panel(examples$ID[i], LETTERS[i], common = TRUE)))
 fig_c <- wrap_plots(c(panels_c, list(legend_panel)), design = 'ABC\nDEF\nGHH')
-save_fig(fig_c, out_dir, 'Figure4_examples_common', fig_width, 19,
-         paper_name = 'Figure4_examples')
+save_fig(fig_c, out_dir, 'Figure5_examples_common', fig_width, 19,
+         paper_name = 'Figure5_examples')
 for (i in seq_along(panels_c)) {
   ggsave(file.path(out_dir, paste0('panel_common_', LETTERS[i], '_',
                                    examples$ID[i], '.png')),
@@ -178,7 +178,7 @@ panels_o <- suppressMessages(lapply(seq_along(order_own), function(i)
   make_panel(order_own[i], LETTERS[i], common = FALSE)))
 fig_o <- wrap_plots(c(panels_o, list(legend_panel)),
                     design = 'ABC\nDEF\nGGH', heights = c(1, 1.15, 0.75))
-save_fig(fig_o, out_dir, 'Figure4_examples', fig_width, fig_height)
+save_fig(fig_o, out_dir, 'Figure5_examples', fig_width, fig_height)
 for (i in seq_along(panels_o)) {
   ggsave(file.path(out_dir, paste0('panel_', LETTERS[i], '_', order_own[i], '.png')),
          panels_o[[i]], width = 8, height = 9, units = 'cm', dpi = 300,
