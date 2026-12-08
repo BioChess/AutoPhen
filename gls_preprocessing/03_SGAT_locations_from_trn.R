@@ -68,6 +68,9 @@ k_mar <- 0.5    # March equinox
 # at a random point at this distance from the colony (km)
 colony_offset_km <- 100
 
+# Seed of the random numbers, so the random points are always the same
+set.seed(1)
+
 
 # =============================================================================
 # 3. MAIN LOOP: SGAT POSITIONS PER GLS ----

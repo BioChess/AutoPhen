@@ -138,6 +138,7 @@ tol_max   <- 0.2
 k_sep     <- 0.95      # proportion of the decrease, September equinox
 k_mar     <- 0.5       # proportion of the decrease, March equinox
 colony_offset_km <- 100  # distance of the positions on dry-night days (km)
+set.seed(1)              # seed of the random numbers (same random points)
 ```
 
 ```{r calc_tol}
