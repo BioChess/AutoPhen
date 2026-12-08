@@ -5,7 +5,7 @@
 # Description: One simulated track with GLS-like error for each migration
 #   distance, with the areas (KDE 90%) and the dates estimated by the workflow
 #   and the true dates of the simulation (triangles at the position of the true
-#   track on each true date). Same style and colours as Figure 4.
+#   track on each true date). Same style and colours as Figure 5.
 #   Each map is a square around its track (same_extent <- FALSE), so the areas
 #   and dates can be seen; with same_extent <- TRUE all maps have the same
 #   extent. Distances in km from the breeding site (azimuthal equidistant

@@ -21,9 +21,10 @@ This code accompanies the manuscript:
 
 ---
 
-## Status
+## Versions
 
-This repository is currently being updated. The version used for the submitted manuscript is available at <https://doi.org/10.5281/zenodo.18088716>.
+- **v2.0.0**: version of the revised manuscript (this version). Archived in Zenodo: [DOI v2.0.0].
+- **v1.0.0**: version of the first submission of the manuscript. Archived in Zenodo: <https://doi.org/10.5281/zenodo.18088716>.
 
 ---
 
@@ -112,6 +113,7 @@ The folder `input/` contains positions of seven Cory's shearwater (*Calonectris 
 1. Run `00_setup.R` (only once).
 2. Run `01_Segmentation_classification.R`, then (optionally) `02_Supervised_reclassification.R`, then `03_Phenology_dates.R`.
 3. Results are written to `output/` (GPS example: `output/GPS_example/`).
+4. To see each step in detail with one track, render the Quarto documents `01_Segmentation_classification.qmd`, `02_Supervised_reclassification.qmd` and `03_Phenology_dates.qmd` (after step 2).
 
 ---
 
@@ -129,7 +131,7 @@ The full dataset of the paper (positions of the 166 seabird tracks, the referenc
 | File | Content |
 |---|---|
 | `input/GLS_positions_example.csv` | One row per position: track ID (`geo_trip`), date-time (`Date_Time`, UTC), longitude (`lon`) and latitude (`lat`) in decimal degrees (WGS84) |
-| `input/GLS_metadata_example.csv` | One row per track: track ID, ring, species, colony name and colony coordinates (`Colony.lon`, `Colony.lat`) |
+| `input/GLS_metadata_example.csv` | One row per track: track ID (`geo_trip`), individual (`Ring`; in the examples, the same track ID), species (`Sp`), colony name (`Colony`) and colony coordinates (`Colony.lon`, `Colony.lat`) |
 
 ---
 
