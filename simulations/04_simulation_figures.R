@@ -45,7 +45,10 @@ for (d in c('short', 'medium', 'long')) {
   ids <- first_ids %>% filter(distance == d) %>% pull(sim_id)
   dat <- truth_pos %>% filter(geo_trip %in% ids) %>%
     left_join(metadata %>% select(geo_trip, movement, error), by = 'geo_trip')
-  save_fig(plot_sim_tracks(dat, title = distance_labels[[d]]), res_dir,
+  title_d <- c(short = 'Short-distance migration (800-2000 km)',
+               medium = 'Medium-distance migration (3000-5000 km)',
+               long = 'Long-distance migration (6000-9000 km)')[[d]]
+  save_fig(plot_sim_tracks(dat, title = title_d), res_dir,
            paste0('fig_sim_examples_', d), 17, 19,
            paper_name = paste0('FigureS4', c(short = 'a', medium = 'b', long = 'c')[[d]],
                                '_simulated_tracks_', d))

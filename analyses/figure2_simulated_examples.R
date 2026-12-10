@@ -1,5 +1,5 @@
 # =============================================================================
-# FIGURE 2: EXAMPLES OF SIMULATED TRACKS (SHORT, MEDIUM, LONG MIGRATION)
+# FIGURE 2: EXAMPLES OF SIMULATED TRACKS (SHORT-, MEDIUM- AND LONG-DISTANCE MIGRATION)
 # =============================================================================
 # Author: Diego Vicente-Sastre
 # Description: One simulated track with GLS-like error for each migration
@@ -35,9 +35,9 @@ out_dir <- file.path('output', 'simulations', '_results')
 # to the median of their distance class and all dates within 3 days
 examples <- tribble(
   ~ID,       ~title,
-  'SIM0056', 'Short migration',
-  'SIM0656', 'Medium migration',
-  'SIM1279', 'Long migration')
+  'SIM0056', 'Short-distance migration',
+  'SIM0656', 'Medium-distance migration',
+  'SIM1279', 'Long-distance migration')
 
 # Projection centred on the breeding site (0, 0), in km
 aeqd_km <- '+proj=aeqd +lat_0=0 +lon_0=0 +x_0=0 +y_0=0 +units=km +datum=WGS84'
