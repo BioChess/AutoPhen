@@ -1,0 +1,49 @@
+{
+  "upload_type": "software",
+  "title": "AutoPhen: a semi-automated R workflow to extract migration phenology dates from animal tracking data",
+  "version": "v2.0.0",
+  "description": "<p>AutoPhen is a semi-automated R workflow to extract the key dates of migration phenology (departure from and arrival at the breeding and wintering areas) from animal tracking data. It was developed for light-level geolocator (GLS) data. The workflow has five steps: estimation of positions from GLS light data with correction of the equinox errors, segmentation and clustering of the track (segclust2d), classification of the segments into breeding, migration and wintering with segments flagged for review, an optional interactive tool for supervised reclassification, and extraction of the dates with kernel density estimation.</p><p>This version accompanies the revised manuscript <em>Automated detection of migration phenology: a segmentation and clustering method for tracking data</em> (Movement Ecology). It includes the code to reproduce all analyses, tables and figures of the paper (simulations, sensitivity analysis and comparison with other methods). The data of the paper are available in Zenodo (https://doi.org/10.5281/zenodo.24943933).</p>",
+  "creators": [
+    {
+      "name": "Vicente-Sastre, Diego",
+      "affiliation": "Universitat de Barcelona (UB), Departament de Biologia Evolutiva, Ecologia i Ciències Ambientals (BEECA), and Institut de Recerca de la Biodiversitat (IRBio)",
+      "orcid": "0000-0003-4458-8005"
+    },
+    {
+      "name": "Pujol-Rigol, Sergi",
+      "affiliation": "Universitat de Barcelona (UB), Departament de Biologia Evolutiva, Ecologia i Ciències Ambientals (BEECA)",
+      "orcid": "0000-0002-1482-4137"
+    },
+    {
+      "name": "González-Solís, Jacob",
+      "affiliation": "Universitat de Barcelona (UB), Departament de Biologia Evolutiva, Ecologia i Ciències Ambientals (BEECA), and Institut de Recerca de la Biodiversitat (IRBio)",
+      "orcid": "0000-0002-8691-9397"
+    },
+    {
+      "name": "Ramos, Raül",
+      "affiliation": "Universitat de Barcelona (UB), Departament de Biologia Evolutiva, Ecologia i Ciències Ambientals (BEECA), and Institut de Recerca de la Biodiversitat (IRBio)",
+      "orcid": "0000-0002-0551-8605"
+    }
+  ],
+  "license": "GPL-3.0-or-later",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "animal movement",
+    "migration phenology",
+    "biologging",
+    "tracking data",
+    "light-level geolocation",
+    "global location sensor",
+    "segmentation",
+    "R"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24943933",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    }
+  ]
+}
