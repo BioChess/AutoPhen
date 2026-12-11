@@ -23,8 +23,10 @@ This code accompanies the manuscript:
 
 ## Versions
 
-- **v2.0.0**: version of the revised manuscript (this version). Archived in Zenodo: [DOI v2.0.0].
-- **v1.0.0**: version of the first submission of the manuscript. Archived in Zenodo: <https://doi.org/10.5281/zenodo.18088716>.
+- **v2.0.0**: version of the revised manuscript (this version).
+- **v1.0.0**: version of the first submission of the manuscript.
+
+All versions are archived in Zenodo: <https://doi.org/10.5281/zenodo.18088716> (the page of each version lists all the others and their DOIs).
 
 ---
 
