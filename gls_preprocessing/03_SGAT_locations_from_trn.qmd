@@ -138,6 +138,7 @@ tol_max   <- 0.2
 k_sep     <- 0.95      # proportion of the decrease, September equinox
 k_mar     <- 0.5       # proportion of the decrease, March equinox
 colony_offset_km <- 100  # distance of the positions on dry-night days (km)
+colony_offset_type <- 'fixed'  # 'fixed': at this distance (paper); 'within': up to this distance
 set.seed(1)              # seed of the random numbers (same random points)
 ```
 
@@ -252,8 +253,12 @@ for (k in which(fixedx != 0)) {
     x0[k, 'lon'] <- col_lon
     x0[k, 'lat'] <- col_lat
   } else if (fixedx[k] == 2) {
+    # Distance: fixed (on the circle) or random within the circle
+    # (sqrt() spreads the points evenly over the area of the circle)
+    offset_m     <- colony_offset_km * 1000 *
+      if (colony_offset_type == 'within') sqrt(runif(1)) else 1
     random_p     <- geosphere::destPoint(p = c(col_lon, col_lat),
-                                         b = runif(1, 0, 360), d = colony_offset_km * 1000)
+                                         b = runif(1, 0, 360), d = offset_m)
     x0[k, 'lon'] <- as.numeric(random_p[1])
     x0[k, 'lat'] <- as.numeric(random_p[2])
   }

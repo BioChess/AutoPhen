@@ -65,8 +65,11 @@ k_sep <- 0.95   # September equinox
 k_mar <- 0.5    # March equinox
 
 # Positions on days with mostly dry nights (bird probably on land) are placed
-# at a random point at this distance from the colony (km)
+# at a random point around the colony, in a random direction (km)
 colony_offset_km <- 100
+# 'fixed':  at exactly colony_offset_km from the colony (used in the paper)
+# 'within': at a random distance up to colony_offset_km from the colony
+colony_offset_type <- 'fixed'
 
 # Seed of the random numbers, so the random points are always the same
 set.seed(1)
@@ -245,8 +248,12 @@ for (i in seq_len(nrow(mdata2))) {
       x0[k, 'lon'] <- col_lon
       x0[k, 'lat'] <- col_lat
     } else if (fixedx[k] == 2) {
+      # Distance: fixed (on the circle) or random within the circle
+      # (sqrt() spreads the points evenly over the area of the circle)
+      offset_m     <- colony_offset_km * 1000 *
+        if (colony_offset_type == 'within') sqrt(runif(1)) else 1
       random_p     <- geosphere::destPoint(p = c(col_lon, col_lat),
-                                           b = runif(1, 0, 360), d = colony_offset_km * 1000)
+                                           b = runif(1, 0, 360), d = offset_m)
       x0[k, 'lon'] <- as.numeric(random_p[1])
       x0[k, 'lat'] <- as.numeric(random_p[2])
     }
