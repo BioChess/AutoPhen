@@ -17,7 +17,7 @@ The workflow combines path segmentation and clustering (`segclust2d`), trajector
 
 This code accompanies the manuscript:
 
-> *Automated detection of migration phenology: a segmentation and clustering method for tracking data.* Movement Ecology (under revision).
+> *Semi-automated detection of migration phenology: a segmentation and clustering method for tracking data.* Movement Ecology (under revision).
 
 ---
 
