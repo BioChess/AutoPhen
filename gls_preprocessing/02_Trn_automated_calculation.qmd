@@ -55,9 +55,9 @@ source('gls_preprocessing/functions/gls_preprocessing_functions.R')
 ## 3. Read metadata and calibration parameters
 
 ```{r load_data}
-mdata     <- read_csv('gls_preprocessing/input/GLS.files.csv',                     col_names = TRUE)
-calibs    <- read_csv('gls_preprocessing/output/Supervised_calibrations_SGAT.csv',  col_names = TRUE)
-calib.sum <- read_csv('gls_preprocessing/output/Summary_SGAT_calibrations.csv',     col_names = TRUE)
+mdata     <- read_gls_table('gls_preprocessing/input/GLS.files.csv')
+calibs    <- read_gls_table('gls_preprocessing/output/Supervised_calibrations_SGAT.csv')
+calib.sum <- read_gls_table('gls_preprocessing/output/Summary_SGAT_calibrations.csv')
 ```
 
 **Metadata file** contains the files available for each GLS (light, wet-dry and SST data) and the format of each file depending on the producer.

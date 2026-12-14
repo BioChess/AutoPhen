@@ -66,9 +66,9 @@ source("gls_preprocessing/functions/gls_preprocessing_functions.R")
 ## 3. Read metadata and define thresholds
 
 ```{r load_data}
-mdata      <- read_csv('gls_preprocessing/input/GLS.files.csv',        col_names = TRUE)
-info_file  <- read_csv('gls_preprocessing/input/GLS.info.csv',         col_names = TRUE)
-calib.info <- read_csv('gls_preprocessing/input/Info.calibrations.csv')
+mdata      <- read_gls_table('gls_preprocessing/input/GLS.files.csv')
+info_file  <- read_gls_table('gls_preprocessing/input/GLS.info.csv')
+calib.info <- read_gls_table('gls_preprocessing/input/Info.calibrations.csv')
 ```
 
 **Metadata file** contains the files available for each GLS (i.e., light, wet-dry and SST data) and the format of each file, which depends on the producer.
@@ -293,7 +293,7 @@ cat('Raw calibration results saved.
 The chunk below loads the results already saved from a previous interactive session, so the rest of the document can be rendered without re-running the interactive steps.
 
 ```{r calib_results}
-calib.all_SGAT <- read_csv("gls_preprocessing/users_guide/Manual_calibrations_SGAT.csv")
+calib.all_SGAT <- read_gls_table("gls_preprocessing/users_guide/Manual_calibrations_SGAT.csv")
 head(calib.all_SGAT)
 ```
 

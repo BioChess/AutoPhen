@@ -10,6 +10,40 @@
 
 ################################################################################
 
+# Function to read the metadata, calibration and colony-days tables of the
+# pre-processing. The ID columns (ID, geo_trip) are always read as text, so
+# that IDs with letters (e.g. "BU123"), leading zeros (e.g. "00123") or long
+# numbers (e.g. 100000, which R would write as "1e+05") are kept exactly as in
+# the file and match between tables.
+#
+# @file : path to the csv file
+
+read_gls_table <- function(file) {
+  # ID columns present in this file (not all tables have both)
+  header  <- names(readr::read_csv(file, n_max = 0, show_col_types = FALSE))
+  id_cols <- intersect(c('ID', 'geo_trip'), header)
+  types   <- rep(list(readr::col_character()), length(id_cols))
+  names(types) <- id_cols
+  readr::read_csv(file,
+                  col_types = do.call(readr::cols,
+                                      c(types, .default = readr::col_guess())),
+                  show_col_types = FALSE)
+}
+
+
+# Function to convert a GLS ID to text in the same way in all tables
+# (numbers without scientific notation, and without blank spaces).
+#
+# @x : vector of IDs (text or numbers)
+
+as_id <- function(x) {
+  if (is.numeric(x)) x <- format(x, scientific = FALSE, trim = TRUE)
+  trimws(as.character(x))
+}
+
+
+################################################################################
+
 # Function to read any light data file from different models/producers of
 # light-level geolocators.
 #
@@ -184,10 +218,9 @@ select_sunAngle <- function(producer, ID, colony, year,
     stop("The calibration file needs a column 'ID' with the GLS ID. ",
          "Run step 1 again (01_Supervised_GLS_calibrations).")
   }
-  # IDs are compared as text, because read_csv can read them as numbers in
-  # one file and as text in another
-  calib <- calibs[as.character(calibs$ID) == as.character(ID) &
-                    !is.na(calibs$ID), ]
+  # IDs are compared as text (see as_id), because read_csv can read them as
+  # numbers in one file and as text in another
+  calib <- calibs[!is.na(calibs$ID) & as_id(calibs$ID) == as_id(ID), ]
   # GLS with an individual calibration but without valid parameters
   # use the colony summary
   calib <- calib[!is.na(calib$mean_zenith), ]
@@ -196,7 +229,7 @@ select_sunAngle <- function(producer, ID, colony, year,
     cat('The logger has no individual calibration — using colony summary\n')
     calib <- calib.sum[calib.sum$Producer == producer &
                          calib.sum$Colony == colony &
-                         as.character(calib.sum$Year) == as.character(year), ]
+                         as_id(calib.sum$Year) == as_id(year), ]
     calib <- calib[!is.na(calib$mean_zenith), ]
   } else {
     cat('The logger has individual calibration\n')

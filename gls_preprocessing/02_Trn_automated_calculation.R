@@ -43,9 +43,9 @@ source('gls_preprocessing/functions/gls_preprocessing_functions.R')
 # 2. READ METADATA AND CALIBRATION PARAMETERS ----
 # =============================================================================
 
-mdata     <- read_csv('gls_preprocessing/input/GLS.files.csv',                    col_names = TRUE)
-calibs    <- read_csv('gls_preprocessing/output/Supervised_calibrations_SGAT.csv', col_names = TRUE)
-calib.sum <- read_csv('gls_preprocessing/output/Summary_SGAT_calibrations.csv',    col_names = TRUE)
+mdata     <- read_gls_table('gls_preprocessing/input/GLS.files.csv')
+calibs    <- read_gls_table('gls_preprocessing/output/Supervised_calibrations_SGAT.csv')
+calib.sum <- read_gls_table('gls_preprocessing/output/Summary_SGAT_calibrations.csv')
 
 # Parameters of the twilight detection (TwGeos::findTwilights)
 light_threshold <- 2    # light value above which it is considered daytime

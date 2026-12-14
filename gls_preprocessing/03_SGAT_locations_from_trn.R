@@ -37,10 +37,10 @@ source('gls_preprocessing/functions/gls_preprocessing_functions.R')
 # 2. READ METADATA AND CALIBRATION PARAMETERS ----
 # =============================================================================
 
-mdata2    <- read_csv('gls_preprocessing/input/GLS.files2.csv',                    col_names = TRUE)
-calibs    <- read_csv('gls_preprocessing/output/Supervised_calibrations_SGAT.csv', col_names = TRUE)
-calib.sum <- read_csv('gls_preprocessing/output/Summary_SGAT_calibrations.csv',    col_names = TRUE)
-col.days  <- read_csv('gls_preprocessing/input/colony_dates.csv')
+mdata2    <- read_gls_table('gls_preprocessing/input/GLS.files2.csv')
+calibs    <- read_gls_table('gls_preprocessing/output/Supervised_calibrations_SGAT.csv')
+calib.sum <- read_gls_table('gls_preprocessing/output/Summary_SGAT_calibrations.csv')
+col.days  <- read_gls_table('gls_preprocessing/input/colony_dates.csv')
 
 
 # =============================================================================

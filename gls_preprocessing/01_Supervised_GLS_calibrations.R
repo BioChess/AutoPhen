@@ -53,9 +53,9 @@ source("gls_preprocessing/functions/gls_preprocessing_functions.R")
 # 3. READ METADATA AND DEFINE THRESHOLDS ----
 # =============================================================================
 
-mdata     <- read_csv('gls_preprocessing/input/GLS.files.csv',       col_names = TRUE)
-info_file <- read_csv('gls_preprocessing/input/GLS.info.csv',        col_names = TRUE)
-calib.info <- read_csv('gls_preprocessing/input/Info.calibrations.csv')
+mdata     <- read_gls_table('gls_preprocessing/input/GLS.files.csv')
+info_file <- read_gls_table('gls_preprocessing/input/GLS.info.csv')
+calib.info <- read_gls_table('gls_preprocessing/input/Info.calibrations.csv')
 
 # Light threshold: value above which it is considered daytime (typically 1.5-2)
 threshold <- 2
